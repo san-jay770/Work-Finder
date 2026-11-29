@@ -1,0 +1,230 @@
+import React from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import {
+  Home,
+  Navigation,
+  FileCheck,
+  Bookmark,
+  User,
+  Briefcase,
+  PlusCircle,
+  Users,
+  ShieldCheck,
+  BarChart3,
+  FileText,
+  Settings,
+} from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { useApp } from '../../context/AppContext';
+import { useJob } from '../../context/JobContext';
+
+interface BottomNavigationProps {
+  role?: 'worker' | 'owner' | 'admin';
+}
+
+export const BottomNavigation: React.FC<BottomNavigationProps> = ({ role }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user } = useAuth();
+  const { setIsPostJobModalOpen, showToast } = useApp();
+  const { savedJobIds, getWorkerApplications, getOwnerApplications } = useJob();
+
+  const activeRole = role || (location.pathname.startsWith('/admin') ? 'admin' : user?.role || 'worker');
+
+  // Worker tabs
+  if (activeRole === 'worker') {
+    const isFullTime = location.pathname.includes('full-time') || user?.jobTypePreference === 'FULL_TIME';
+    const homePath = isFullTime ? '/home/worker/full-time' : '/home/worker/part-time';
+    const myApplications = getWorkerApplications(user?.phone || '');
+
+    const tabs = [
+      {
+        id: 'home',
+        label: 'Home',
+        icon: Home,
+        active: location.pathname.startsWith('/home/worker'),
+        action: () => navigate(homePath),
+      },
+      {
+        id: 'nearby',
+        label: 'Nearby',
+        icon: Navigation,
+        active: location.pathname === '/worker/nearby',
+        action: () => navigate('/worker/nearby'),
+      },
+      {
+        id: 'applied',
+        label: 'Applied',
+        icon: FileCheck,
+        badge: myApplications.length > 0 ? myApplications.length : undefined,
+        active: location.pathname === '/worker/applied',
+        action: () => navigate('/worker/applied'),
+      },
+      {
+        id: 'saved',
+        label: 'Saved',
+        icon: Bookmark,
+        badge: savedJobIds.length > 0 ? savedJobIds.length : undefined,
+        active: location.pathname === '/worker/saved',
+        action: () => navigate('/worker/saved'),
+      },
+      {
+        id: 'settings',
+        label: 'Settings',
+        icon: Settings,
+        active: location.pathname === '/worker/settings',
+        action: () => navigate('/worker/settings'),
+      },
+    ];
+
+    return (
+      <nav className="h-16 bg-white border-t border-[#E1EAE5] px-3 flex items-center justify-around sticky bottom-0 z-20 shadow-[0_-2px_8px_rgba(0,0,0,0.03)]">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <button
+              key={tab.id}
+              onClick={tab.action}
+              className={`flex flex-col items-center justify-center flex-1 py-1.5 transition relative group ${
+                tab.active ? 'text-[#008C52]' : 'text-[#718078] hover:text-[#17231D]'
+              }`}
+            >
+              <div className="relative">
+                <Icon className={`w-5 h-5 ${tab.active ? 'stroke-[2.5px]' : 'stroke-[1.75px]'}`} />
+                {tab.badge !== undefined && (
+                  <span className="absolute -top-1 -right-2 bg-[#008C52] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                    {tab.badge}
+                  </span>
+                )}
+              </div>
+              <span className={`text-[11px] mt-1 font-medium ${tab.active ? 'font-bold' : ''}`}>
+                {tab.label}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+    );
+  }
+
+  // Owner tabs
+  if (activeRole === 'owner') {
+    const ownerApps = getOwnerApplications(user?.phone || '');
+    const tabs = [
+      {
+        id: 'home',
+        label: 'Home',
+        icon: Home,
+        active: location.pathname === '/home/owner',
+        action: () => navigate('/home/owner'),
+      },
+      {
+        id: 'my-jobs',
+        label: 'My Jobs',
+        icon: Briefcase,
+        active: location.pathname.startsWith('/owner/jobs') && location.pathname !== '/owner/jobs/create',
+        action: () => navigate('/owner/jobs'),
+      },
+      {
+        id: 'post',
+        label: 'Post Job',
+        icon: PlusCircle,
+        highlight: true,
+        active: location.pathname === '/owner/jobs/create',
+        action: () => navigate('/owner/jobs/create'),
+      },
+      {
+        id: 'candidates',
+        label: 'Candidates',
+        icon: Users,
+        badge: ownerApps.length > 0 ? ownerApps.length : 3,
+        active: location.pathname.startsWith('/owner/applicants') || location.pathname.startsWith('/owner/candidates'),
+        action: () => navigate('/owner/applicants'),
+      },
+      {
+        id: 'settings',
+        label: 'Settings',
+        icon: Settings,
+        active: location.pathname === '/owner/settings',
+        action: () => navigate('/owner/settings'),
+      },
+    ];
+
+    return (
+      <nav className="h-16 bg-white border-t border-[#E1EAE5] px-3 flex items-center justify-around sticky bottom-0 z-20 shadow-[0_-2px_8px_rgba(0,0,0,0.03)]">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          if (tab.highlight) {
+            return (
+              <button
+                key={tab.id}
+                onClick={tab.action}
+                className="flex flex-col items-center justify-center flex-1 -mt-4 group"
+              >
+                <div className="w-12 h-12 rounded-full bg-[#008C52] text-white flex items-center justify-center shadow-md group-hover:bg-[#006B40] transition">
+                  <Icon className="w-6 h-6 stroke-[2.2px]" />
+                </div>
+                <span className="text-[11px] mt-1 font-bold text-[#008C52]">
+                  {tab.label}
+                </span>
+              </button>
+            );
+          }
+
+          return (
+            <button
+              key={tab.id}
+              onClick={tab.action}
+              className={`flex flex-col items-center justify-center flex-1 py-1.5 transition relative group ${
+                tab.active ? 'text-[#008C52]' : 'text-[#718078] hover:text-[#17231D]'
+              }`}
+            >
+              <div className="relative">
+                <Icon className={`w-5 h-5 ${tab.active ? 'stroke-[2.5px]' : 'stroke-[1.75px]'}`} />
+                {tab.badge !== undefined && (
+                  <span className="absolute -top-1 -right-2.5 bg-[#008C52] text-white text-[10px] font-bold px-1 rounded-full flex items-center justify-center">
+                    {tab.badge}
+                  </span>
+                )}
+              </div>
+              <span className={`text-[11px] mt-1 font-medium ${tab.active ? 'font-bold' : ''}`}>
+                {tab.label}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+    );
+  }
+
+  // Admin tabs (Screen 9)
+  const adminTabs = [
+    { id: 'dashboard', label: 'Dashboard', icon: BarChart3, active: true },
+    { id: 'users', label: 'Users', icon: Users, active: false },
+    { id: 'jobs', label: 'Jobs', icon: Briefcase, active: false },
+    { id: 'reports', label: 'Reports', icon: FileText, active: false },
+    { id: 'settings', label: 'Settings', icon: Settings, active: false },
+  ];
+
+  return (
+    <nav className="h-16 bg-white border-t border-[#E1EAE5] px-3 flex items-center justify-around sticky bottom-0 z-20">
+      {adminTabs.map((tab) => {
+        const Icon = tab.icon;
+        return (
+          <button
+            key={tab.id}
+            onClick={() => showToast(`Navigating to Admin ${tab.label}`)}
+            className={`flex flex-col items-center justify-center flex-1 py-1.5 transition relative ${
+              tab.active ? 'text-[#008C52]' : 'text-[#718078] hover:text-[#17231D]'
+            }`}
+          >
+            <Icon className={`w-5 h-5 ${tab.active ? 'stroke-[2.5px]' : 'stroke-[1.75px]'}`} />
+            <span className={`text-[11px] mt-1 font-medium ${tab.active ? 'font-bold' : ''}`}>
+              {tab.label}
+            </span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+};

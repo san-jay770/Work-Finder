@@ -1,0 +1,794 @@
+// ====================================================================
+// JOBNEST PHASE 10: PRISMA SCHEMA FOR POSTGRESQL + POSTGIS
+// ====================================================================
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [postgis, uuidOssp(map: "uuid-ossp"), pgcrypto]
+}
+
+enum UserRole {
+  WORKER
+  OWNER
+  ADMIN
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  VERIFICATION_ADMIN
+  MODERATION_ADMIN
+  SUPPORT_ADMIN
+  ANALYTICS_ADMIN
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  INTERNSHIP
+  FREELANCE
+  CONTRACT
+  TEMPORARY
+}
+
+enum WorkMode {
+  ON_SITE
+  REMOTE
+  HYBRID
+}
+
+enum PayFrequency {
+  HOURLY
+  DAILY
+  WEEKLY
+  MONTHLY
+  ANNUAL_CTC
+  PER_PROJECT
+  PER_TASK
+}
+
+enum ApplicationStatus {
+  APPLIED
+  VIEWED
+  SHORTLISTED
+  INTERVIEW
+  SELECTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  ACCEPTED
+  DECLINED
+  COMPLETED
+  CANCELLED
+}
+
+enum BusinessVerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum JobStatus {
+  ACTIVE
+  PAUSED
+  CLOSED
+  DRAFT
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIAL
+  EXPIRED
+  CANCELLED
+}
+
+model User {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  mobile          String        @unique @db.VarChar(20)
+  email           String?       @unique @db.VarChar(255)
+  fullName        String        @map("full_name") @db.VarChar(150)
+  avatarUrl       String?       @map("avatar_url")
+  dateOfBirth     DateTime?     @map("date_of_birth") @db.Date
+  phoneVerifiedAt DateTime?     @map("phone_verified_at") @db.Timestamptz
+  emailVerifiedAt DateTime?     @map("email_verified_at") @db.Timestamptz
+  accountStatus   String?       @default("ACTIVE") @map("account_status") @db.VarChar(30)
+  isActive        Boolean?      @default(true) @map("is_active")
+  createdAt       DateTime?     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime?     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  roles           UserRoleMapping[]
+  sessions        AuthSession[]
+  workerProfile   WorkerProfile?
+  ownerProfile    OwnerProfile?
+  ownedBusinesses Business[]
+  createdJobs     Job[]
+  applications    Application[]
+  savedJobs       SavedJob[]
+  adminUser       AdminUser?
+  notifications   Notification[]
+  deviceTokens    DeviceToken[]
+  preferences     NotificationPreference?
+  auditLogs       AuditLog[]
+
+  @@map("users")
+}
+
+model UserRoleMapping {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  role      UserRole
+  isPrimary Boolean  @default(false) @map("is_primary")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, role])
+  @@map("user_roles")
+}
+
+model AuthSession {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  refreshTokenHash String    @map("refresh_token_hash") @db.VarChar(255)
+  deviceIdentifier String?   @map("device_identifier") @db.VarChar(255)
+  ipAddress        String?   @map("ip_address") @db.VarChar(45)
+  userAgent        String?   @map("user_agent")
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("auth_sessions")
+}
+
+model OtpChallenge {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phoneNumber String    @map("phone_number") @db.VarChar(20)
+  codeHash    String    @map("code_hash") @db.VarChar(255)
+  purpose     String?   @default("LOGIN") @db.VarChar(50)
+  attempts    Int?      @default(0)
+  maxAttempts Int?      @default(3) @map("max_attempts")
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz
+  verifiedAt  DateTime? @map("verified_at") @db.Timestamptz
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("otp_challenges")
+}
+
+model WorkerProfile {
+  id                      String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                  String         @unique @map("user_id") @db.Uuid
+  educationStatus         String?        @map("education_status") @db.VarChar(50)
+  preferredEmploymentType EmploymentType @default(PART_TIME) @map("preferred_employment_type")
+  gender                  String?        @db.VarChar(30)
+  bio                     String?
+  profileCompletion       Int?           @default(0) @map("profile_completion")
+  isProfileComplete       Boolean?       @default(false) @map("is_profile_complete")
+  createdAt               DateTime?      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt               DateTime?      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  education    WorkerEducation[]
+  experience   WorkerExperience[]
+  skills       WorkerSkill[]
+  preferences  WorkerPreference?
+  availability WorkerAvailability?
+  locations    WorkerLocation[]
+  resumes      WorkerResume[]
+
+  @@map("worker_profiles")
+}
+
+model WorkerEducation {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workerId        String   @map("worker_id") @db.Uuid
+  educationType   String   @map("education_type") @db.VarChar(50)
+  institutionName String   @map("institution_name") @db.VarChar(200)
+  degree          String?  @db.VarChar(100)
+  department      String?  @db.VarChar(100)
+  branch          String?  @db.VarChar(100)
+  standard        String?  @db.VarChar(50)
+  currentYear     String?  @map("current_year") @db.VarChar(30)
+  graduationYear  Int?     @map("graduation_year")
+  passingYear     Int?     @map("passing_year")
+  percentage      Decimal? @db.Decimal(5, 2)
+  location        String?  @db.VarChar(150)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  workerProfile WorkerProfile @relation(fields: [workerId], references: [id], onDelete: Cascade)
+
+  @@map("worker_education")
+}
+
+model WorkerExperience {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workerId    String    @map("worker_id") @db.Uuid
+  companyName String    @map("company_name") @db.VarChar(150)
+  jobTitle    String    @map("job_title") @db.VarChar(150)
+  startDate   DateTime  @map("start_date") @db.Date
+  endDate     DateTime? @map("end_date") @db.Date
+  isCurrent   Boolean?  @default(false) @map("is_current")
+  description String?
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  workerProfile WorkerProfile @relation(fields: [workerId], references: [id], onDelete: Cascade)
+
+  @@map("worker_experience")
+}
+
+model WorkerSkill {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workerId         String   @map("worker_id") @db.Uuid
+  skillName        String   @map("skill_name") @db.VarChar(100)
+  proficiencyLevel String?  @default("INTERMEDIATE") @map("proficiency_level") @db.VarChar(30)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  workerProfile WorkerProfile @relation(fields: [workerId], references: [id], onDelete: Cascade)
+
+  @@unique([workerId, skillName])
+  @@map("worker_skills")
+}
+
+model WorkerPreference {
+  id                  String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workerId            String       @unique @map("worker_id") @db.Uuid
+  expectedSalaryMin   Decimal?     @map("expected_salary_min") @db.Decimal(12, 2)
+  expectedSalaryMax   Decimal?     @map("expected_salary_max") @db.Decimal(12, 2)
+  salaryFrequency     PayFrequency @default(MONTHLY) @map("salary_frequency")
+  preferredCategories String[]     @default([]) @map("preferred_categories")
+  preferredRoles      String[]     @default([]) @map("preferred_roles")
+  workMode            WorkMode     @default(ON_SITE) @map("work_mode")
+  preferredLocation   String?      @map("preferred_location") @db.VarChar(150)
+  createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  workerProfile WorkerProfile @relation(fields: [workerId], references: [id], onDelete: Cascade)
+
+  @@map("worker_preferences")
+}
+
+model WorkerAvailability {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workerId         String   @unique @map("worker_id") @db.Uuid
+  availableDays    String[] @default([]) @map("available_days")
+  startTime        String?  @map("start_time") @db.VarChar(20)
+  endTime          String?  @map("end_time") @db.VarChar(20)
+  availabilityType String?  @default("WEEKDAYS") @map("availability_type") @db.VarChar(50)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  workerProfile WorkerProfile @relation(fields: [workerId], references: [id], onDelete: Cascade)
+
+  @@map("worker_availability")
+}
+
+model WorkerLocation {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workerId       String   @map("worker_id") @db.Uuid
+  locationType   String?  @default("PRIMARY") @map("location_type") @db.VarChar(50)
+  address        String?
+  city           String   @db.VarChar(100)
+  district       String   @db.VarChar(100)
+  state          String   @db.VarChar(100)
+  pincode        String   @db.VarChar(10)
+  latitude       Decimal? @db.Decimal(10, 7)
+  longitude      Decimal? @db.Decimal(10, 7)
+  searchRadiusKm Int?     @default(15) @map("search_radius_km")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  workerProfile WorkerProfile @relation(fields: [workerId], references: [id], onDelete: Cascade)
+
+  @@map("worker_locations")
+}
+
+model WorkerResume {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workerId         String   @map("worker_id") @db.Uuid
+  storageKey       String   @map("storage_key") @db.VarChar(255)
+  originalFileName String   @map("original_file_name") @db.VarChar(255)
+  fileType         String   @map("file_type") @db.VarChar(50)
+  fileSizeBytes    Int      @map("file_size_bytes")
+  isPrimary        Boolean? @default(true) @map("is_primary")
+  uploadedAt       DateTime @default(now()) @map("uploaded_at") @db.Timestamptz
+
+  workerProfile WorkerProfile @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  applications  Application[]
+
+  @@map("worker_resumes")
+}
+
+model OwnerProfile {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String   @unique @map("user_id") @db.Uuid
+  designation       String?  @default("Proprietor / HR Manager") @db.VarChar(100)
+  contactPreference String?  @default("PHONE_AND_CHAT") @map("contact_preference") @db.VarChar(50)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("owner_profiles")
+}
+
+model Business {
+  id                 String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerUserId        String                     @map("owner_user_id") @db.Uuid
+  businessName       String                     @map("business_name") @db.VarChar(200)
+  legalBusinessName  String?                    @map("legal_business_name") @db.VarChar(250)
+  businessType       String                     @map("business_type") @db.VarChar(100)
+  businessCategory   String                     @map("business_category") @db.VarChar(100)
+  description        String?
+  logoStorageKey     String?                    @map("logo_storage_key") @db.VarChar(255)
+  phone              String                     @db.VarChar(20)
+  email              String?                    @db.VarChar(255)
+  website            String?                    @db.VarChar(255)
+  employeeCount      String?                    @default("1-10") @map("employee_count") @db.VarChar(50)
+  verificationStatus BusinessVerificationStatus @default(PENDING) @map("verification_status")
+  createdAt          DateTime                   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime                   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  owner         User                   @relation(fields: [ownerUserId], references: [id], onDelete: Restrict)
+  locations     BusinessLocation[]
+  verifications BusinessVerification[]
+  jobs          Job[]
+  subscriptions BusinessSubscription[]
+  orders        Order[]
+  creditWallet  CreditWallet?
+  applications  Application[]
+
+  @@map("businesses")
+}
+
+model BusinessLocation {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  businessId String   @map("business_id") @db.Uuid
+  branchName String?  @default("Headquarters") @map("branch_name") @db.VarChar(150)
+  address    String
+  city       String   @db.VarChar(100)
+  district   String   @db.VarChar(100)
+  state      String   @db.VarChar(100)
+  pincode    String   @db.VarChar(10)
+  latitude   Decimal? @db.Decimal(10, 7)
+  longitude  Decimal? @db.Decimal(10, 7)
+  isPrimary  Boolean? @default(true) @map("is_primary")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@map("business_locations")
+}
+
+model BusinessVerification {
+  id              String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  businessId      String                     @map("business_id") @db.Uuid
+  status          BusinessVerificationStatus @default(PENDING)
+  submittedAt     DateTime                   @default(now()) @map("submitted_at") @db.Timestamptz
+  reviewedAt      DateTime?                  @map("reviewed_at") @db.Timestamptz
+  reviewerId      String?                    @map("reviewer_id") @db.Uuid
+  rejectionReason String?                    @map("rejection_reason")
+
+  business  Business           @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  documents BusinessDocument[]
+
+  @@map("business_verifications")
+}
+
+model BusinessDocument {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  verificationId   String   @map("verification_id") @db.Uuid
+  documentType     String   @map("document_type") @db.VarChar(100)
+  storageKey       String   @map("storage_key") @db.VarChar(255)
+  originalFileName String   @map("original_file_name") @db.VarChar(255)
+  fileType         String   @map("file_type") @db.VarChar(50)
+  fileSizeBytes    Int      @map("file_size_bytes")
+  uploadedAt       DateTime @default(now()) @map("uploaded_at") @db.Timestamptz
+
+  verification BusinessVerification @relation(fields: [verificationId], references: [id], onDelete: Cascade)
+
+  @@map("business_documents")
+}
+
+model Job {
+  id                    String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  businessId            String         @map("business_id") @db.Uuid
+  createdBy             String         @map("created_by") @db.Uuid
+  title                 String         @db.VarChar(200)
+  description           String
+  categoryId            String         @map("category_id") @db.VarChar(100)
+  role                  String?        @db.VarChar(150)
+  postingMode           String?        @default("QUICK") @map("posting_mode") @db.VarChar(30)
+  employmentType        EmploymentType @map("employment_type")
+  vacancies             Int?           @default(1)
+  salaryType            String?        @default("FIXED") @map("salary_type") @db.VarChar(50)
+  salaryAmount          Decimal?       @map("salary_amount") @db.Decimal(12, 2)
+  salaryMin             Decimal        @map("salary_min") @db.Decimal(12, 2)
+  salaryMax             Decimal        @map("salary_max") @db.Decimal(12, 2)
+  currency              String?        @default("INR") @db.VarChar(10)
+  paymentFrequency      PayFrequency   @map("payment_frequency")
+  educationRequirement String?        @map("education_requirement") @db.VarChar(100)
+  experienceRequirement Decimal?       @default(0) @map("experience_requirement") @db.Decimal(4, 1)
+  workingDays           String[]       @default([]) @map("working_days")
+  startTime             String?        @map("start_time") @db.VarChar(20)
+  endTime               String?        @map("end_time") @db.VarChar(20)
+  workMode              WorkMode       @default(ON_SITE) @map("work_mode")
+  joiningDate           DateTime?      @map("joining_date") @db.Date
+  applicationDeadline   DateTime?      @map("application_deadline") @db.Date
+  urgentHiring          Boolean?       @default(false) @map("urgent_hiring")
+  moderationStatus      String?        @default("APPROVED") @map("moderation_status") @db.VarChar(30)
+  publicationStatus     JobStatus      @default(ACTIVE) @map("publication_status")
+  applicantCount        Int?           @default(0) @map("applicant_count")
+  createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  business     Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  creator      User                @relation(fields: [createdBy], references: [id])
+  skills       JobSkill[]
+  locations    JobLocation[]
+  benefits     JobBenefit[]
+  applications Application[]
+  savedBy      SavedJob[]
+  promotions   FeaturedPromotion[]
+
+  @@map("jobs")
+}
+
+model JobSkill {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobId      String   @map("job_id") @db.Uuid
+  skillName  String   @map("skill_name") @db.VarChar(100)
+  isRequired Boolean? @default(true) @map("is_required")
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, skillName])
+  @@map("job_skills")
+}
+
+model JobLocation {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobId     String   @map("job_id") @db.Uuid
+  address   String
+  city      String   @db.VarChar(100)
+  district  String   @db.VarChar(100)
+  state     String   @db.VarChar(100)
+  pincode   String?  @db.VarChar(10)
+  latitude  Decimal? @db.Decimal(10, 7)
+  longitude Decimal? @db.Decimal(10, 7)
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@map("job_locations")
+}
+
+model JobBenefit {
+  id      String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobId   String @map("job_id") @db.Uuid
+  benefit String @db.VarChar(200)
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@map("job_benefits")
+}
+
+model Application {
+  id                 String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobId              String            @map("job_id") @db.Uuid
+  workerId           String            @map("worker_id") @db.Uuid
+  businessId         String            @map("business_id") @db.Uuid
+  resumeId           String?           @map("resume_id") @db.Uuid
+  status             ApplicationStatus @default(APPLIED)
+  contactPreferences String?           @default("IN_APP") @map("contact_preferences") @db.VarChar(50)
+  contactConsent     Boolean?          @default(true) @map("contact_consent")
+  coverNote          String?           @map("cover_note")
+  matchScore         Int?              @map("match_score")
+  appliedAt          DateTime          @default(now()) @map("applied_at") @db.Timestamptz
+  updatedAt          DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  job        Job                @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  worker     User               @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  business   Business           @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  resume     WorkerResume?      @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  events     ApplicationEvent[]
+  interviews Interview[]
+
+  @@unique([jobId, workerId])
+  @@map("applications")
+}
+
+model ApplicationEvent {
+  id             String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  applicationId  String             @map("application_id") @db.Uuid
+  previousStatus ApplicationStatus? @map("previous_status")
+  newStatus      ApplicationStatus  @map("new_status")
+  actorUserId    String?            @map("actor_user_id") @db.Uuid
+  reason         String?
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@map("application_events")
+}
+
+model SavedJob {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workerId  String   @map("worker_id") @db.Uuid
+  jobId     String   @map("job_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  worker User @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  job    Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([workerId, jobId])
+  @@map("saved_jobs")
+}
+
+model Interview {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  applicationId  String          @map("application_id") @db.Uuid
+  scheduledDate  DateTime        @map("scheduled_date") @db.Date
+  startTime      String          @map("start_time") @db.VarChar(20)
+  endTime        String          @map("end_time") @db.VarChar(20)
+  interviewMode  String?         @default("IN_PERSON") @map("interview_mode") @db.VarChar(50)
+  meetingLink    String?         @map("meeting_link")
+  address        String?
+  status         InterviewStatus @default(SCHEDULED)
+  workerResponse String?         @default("PENDING") @map("worker_response") @db.VarChar(50)
+  notes          String?
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@map("interviews")
+}
+
+model Conversation {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobId           String?  @map("job_id") @db.Uuid
+  applicationId   String?  @map("application_id") @db.Uuid
+  workerId        String   @map("worker_id") @db.Uuid
+  ownerId         String   @map("owner_id") @db.Uuid
+  lastMessageText String?  @map("last_message_text")
+  lastMessageAt   DateTime @default(now()) @map("last_message_at") @db.Timestamptz
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  messages Message[]
+
+  @@unique([workerId, ownerId, jobId])
+  @@map("conversations")
+}
+
+model Message {
+  id                   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId       String    @map("conversation_id") @db.Uuid
+  senderId             String    @map("sender_id") @db.Uuid
+  messageText          String    @map("message_text")
+  attachmentStorageKey String?   @map("attachment_storage_key") @db.VarChar(255)
+  sentAt               DateTime  @default(now()) @map("sent_at") @db.Timestamptz
+  readAt               DateTime? @map("read_at") @db.Timestamptz
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@map("messages")
+}
+
+model Notification {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  notificationType String  @map("notification_type") @db.VarChar(50)
+  title           String   @db.VarChar(200)
+  body            String
+  relatedRecordId String?  @map("related_record_id") @db.VarChar(100)
+  isRead          Boolean  @default(false) @map("is_read")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model DeviceToken {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  deviceToken String  @map("device_token")
+  platform   String?  @default("WEB") @db.VarChar(30)
+  lastUsedAt DateTime @default(now()) @map("last_used_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, deviceToken])
+  @@map("device_tokens")
+}
+
+model NotificationPreference {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                 String   @unique @map("user_id") @db.Uuid
+  pushEnabled            Boolean? @default(true) @map("push_enabled")
+  emailEnabled           Boolean? @default(true) @map("email_enabled")
+  jobAlertsEnabled       Boolean? @default(true) @map("job_alerts_enabled")
+  applicationAlertsEnabled Boolean? @default(true) @map("application_alerts_enabled")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+model AdminUser {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @unique @map("user_id") @db.Uuid
+  adminRole AdminRole @default(SUPER_ADMIN) @map("admin_role")
+  isActive  Boolean?  @default(true) @map("is_active")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("admin_users")
+}
+
+model AuditLog {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String   @db.VarChar(100)
+  entityType String   @map("entity_type") @db.VarChar(50)
+  entityId   String?  @map("entity_id") @db.VarChar(100)
+  reason     String?
+  details    Json?
+  ipAddress  String?  @map("ip_address") @db.VarChar(45)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@map("audit_logs")
+}
+
+model SubscriptionPlan {
+  id                         String   @id @db.VarChar(50)
+  name                       String   @db.VarChar(100)
+  monthlyPrice               Decimal  @map("monthly_price") @db.Decimal(10, 2)
+  yearlyPrice                Decimal  @map("yearly_price") @db.Decimal(10, 2)
+  activeJobLimit             Int      @map("active_job_limit")
+  freeHiringCreditsPerMonth Int      @default(0) @map("free_hiring_credits_per_month")
+  entitlements               Json
+  isActive                   Boolean? @default(true) @map("is_active")
+  createdAt                  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  subscriptions BusinessSubscription[]
+
+  @@map("subscription_plans")
+}
+
+model BusinessSubscription {
+  id           String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  businessId   String             @map("business_id") @db.Uuid
+  planId       String             @map("plan_id") @db.VarChar(50)
+  billingCycle String?            @default("MONTHLY") @map("billing_cycle") @db.VarChar(20)
+  status       SubscriptionStatus @default(ACTIVE)
+  startDate    DateTime           @map("start_date") @db.Date
+  endDate      DateTime           @map("end_date") @db.Date
+  renewalDate  DateTime           @map("renewal_date") @db.Date
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz
+
+  business Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  plan     SubscriptionPlan @relation(fields: [planId], references: [id])
+
+  @@map("business_subscriptions")
+}
+
+model Order {
+  id             String   @id @db.VarChar(50)
+  businessId     String   @map("business_id") @db.Uuid
+  purchaseType   String   @map("purchase_type") @db.VarChar(50)
+  subtotalAmount Decimal  @map("subtotal_amount") @db.Decimal(10, 2)
+  discountAmount Decimal? @default(0) @map("discount_amount") @db.Decimal(10, 2)
+  taxAmount      Decimal  @map("tax_amount") @db.Decimal(10, 2)
+  totalAmount    Decimal  @map("total_amount") @db.Decimal(10, 2)
+  currency       String?  @default("INR") @db.VarChar(10)
+  status         String?  @default("PENDING") @db.VarChar(30)
+  couponCode     String?  @map("coupon_code") @db.VarChar(50)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  business     Business             @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  transactions PaymentTransaction[]
+
+  @@map("orders")
+}
+
+model PaymentTransaction {
+  id                String        @id @db.VarChar(50)
+  orderId           String        @map("order_id") @db.VarChar(50)
+  provider          String?       @default("DEMO_GATEWAY") @db.VarChar(50)
+  providerReference String?       @map("provider_reference") @db.VarChar(150)
+  amount            Decimal       @db.Decimal(10, 2)
+  status            PaymentStatus @default(SUCCESS)
+  paymentMethod     String?       @default("UPI") @map("payment_method") @db.VarChar(50)
+  paidAt            DateTime?     @map("paid_at") @db.Timestamptz
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz
+
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  refunds Refund[]
+
+  @@map("payment_transactions")
+}
+
+model CreditWallet {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  businessId       String   @unique @map("business_id") @db.Uuid
+  availableCredits Int      @default(0) @map("available_credits")
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  business Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  entries  CreditLedger[]
+
+  @@map("credit_wallets")
+}
+
+model CreditLedger {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  walletId       String   @map("wallet_id") @db.Uuid
+  creditChange   Int      @map("credit_change")
+  balanceAfter   Int      @map("balance_after")
+  reason         String   @db.VarChar(150)
+  relatedOrderId String?  @map("related_order_id") @db.VarChar(50)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  wallet CreditWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@map("credit_ledger")
+}
+
+model FeaturedPromotion {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobId     String   @map("job_id") @db.Uuid
+  packageId String   @map("package_id") @db.VarChar(50)
+  startDate DateTime @map("start_date") @db.Date
+  endDate   DateTime @map("end_date") @db.Date
+  status    String?  @default("ACTIVE") @db.VarChar(30)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@map("featured_promotions")
+}
+
+model Refund {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  transactionId String    @map("transaction_id") @db.VarChar(50)
+  amount        Decimal   @db.Decimal(10, 2)
+  reason        String
+  status        String?   @default("PENDING") @db.VarChar(30)
+  reviewedAt    DateTime? @map("reviewed_at") @db.Timestamptz
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  transaction PaymentTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+
+  @@map("refunds")
+}
+
+model Coupon {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code           String    @unique @db.VarChar(50)
+  discountType   String?   @default("PERCENTAGE") @map("discount_type") @db.VarChar(20)
+  discountValue  Decimal   @map("discount_value") @db.Decimal(10, 2)
+  minOrderAmount Decimal?  @default(0) @map("min_order_amount") @db.Decimal(10, 2)
+  expiresAt      DateTime? @map("expires_at") @db.Date
+  usageLimit     Int?      @default(100) @map("usage_limit")
+  timesUsed      Int?      @default(0) @map("times_used")
+  isActive       Boolean?  @default(true) @map("is_active")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("coupons")
+}

@@ -1,0 +1,100 @@
+version: '3.8'
+
+services:
+  # 1. PostgreSQL with PostGIS Geospatial Extension
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: jobnest-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-jobnest_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../database/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d jobnest_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 2. Redis for Caching and BullMQ Queues
+  redis:
+    image: redis:7.2-alpine
+    container_name: jobnest-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 3. Core Backend API (NestJS / Node)
+  backend-api:
+    build:
+      context: ../../
+      dockerfile: services/backend-api/Dockerfile
+    container_name: jobnest-backend-api
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/jobnest_db
+      REDIS_URL: redis://redis:6379
+      WEB_ORIGIN: http://localhost:3000
+      API_BASE_URL: http://localhost:4000
+      AI_SERVICE_URL: http://ai-service:8000
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-jobnest_production_access_jwt_secret_2026}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-jobnest_production_refresh_jwt_secret_2026}
+      SMS_PROVIDER: ${SMS_PROVIDER:-MOCK}
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-DEMO_GATEWAY}
+    ports:
+      - "4000:4000"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:4000/health/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  # 4. Python FastAPI AI Engine
+  ai-service:
+    build:
+      context: ../../services/ai-service
+      dockerfile: Dockerfile
+    container_name: jobnest-ai-service
+    restart: always
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  # 5. Public Web Application
+  public-web:
+    build:
+      context: ../../
+      dockerfile: apps/public-web/Dockerfile
+    container_name: jobnest-public-web
+    restart: always
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend-api
+
+volumes:
+  postgres_data:
+  redis_data:
