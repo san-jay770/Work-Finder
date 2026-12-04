@@ -69,41 +69,44 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({ role }) => {
         action: () => navigate('/worker/saved'),
       },
       {
-        id: 'settings',
-        label: 'Settings',
-        icon: Settings,
+        id: 'profile',
+        label: 'Profile',
+        icon: User,
         active: location.pathname === '/worker/settings',
         action: () => navigate('/worker/settings'),
       },
     ];
 
     return (
-      <nav className="h-16 bg-white border-t border-[#E1EAE5] px-3 flex items-center justify-around sticky bottom-0 z-20 shadow-[0_-2px_8px_rgba(0,0,0,0.03)]">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.id}
-              onClick={tab.action}
-              className={`flex flex-col items-center justify-center flex-1 py-1.5 transition relative group ${
-                tab.active ? 'text-[#008C52]' : 'text-[#718078] hover:text-[#17231D]'
-              }`}
-            >
-              <div className="relative">
-                <Icon className={`w-5 h-5 ${tab.active ? 'stroke-[2.5px]' : 'stroke-[1.75px]'}`} />
-                {tab.badge !== undefined && (
-                  <span className="absolute -top-1 -right-2 bg-[#008C52] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                    {tab.badge}
-                  </span>
-                )}
-              </div>
-              <span className={`text-[11px] mt-1 font-medium ${tab.active ? 'font-bold' : ''}`}>
-                {tab.label}
-              </span>
-            </button>
-          );
-        })}
-      </nav>
+      <>
+        <div className="h-20 shrink-0" aria-hidden="true" />
+        <nav className="fixed bottom-0 left-0 right-0 z-40 w-full min-h-[4rem] pb-[env(safe-area-inset-bottom)] bg-white border-t border-[#E1EAE5] px-3 flex items-center justify-around shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                onClick={tab.action}
+                className={`flex flex-col items-center justify-center flex-1 py-1.5 transition relative group ${
+                  tab.active ? 'text-[#008C52]' : 'text-[#718078] hover:text-[#17231D]'
+                }`}
+              >
+                <div className="relative">
+                  <Icon className={`w-5 h-5 ${tab.active ? 'stroke-[2.5px]' : 'stroke-[1.75px]'}`} />
+                  {tab.badge !== undefined && (
+                    <span className="absolute -top-1 -right-2 bg-[#008C52] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                      {tab.badge}
+                    </span>
+                  )}
+                </div>
+                <span className={`text-[11px] mt-1 font-medium ${tab.active ? 'font-bold' : ''}`}>
+                  {tab.label}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+      </>
     );
   }
 
@@ -142,58 +145,61 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({ role }) => {
         action: () => navigate('/owner/applicants'),
       },
       {
-        id: 'settings',
-        label: 'Settings',
-        icon: Settings,
+        id: 'profile',
+        label: 'Profile',
+        icon: User,
         active: location.pathname === '/owner/settings',
         action: () => navigate('/owner/settings'),
       },
     ];
 
     return (
-      <nav className="h-16 bg-white border-t border-[#E1EAE5] px-3 flex items-center justify-around sticky bottom-0 z-20 shadow-[0_-2px_8px_rgba(0,0,0,0.03)]">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          if (tab.highlight) {
+      <>
+        <div className="h-20 shrink-0" aria-hidden="true" />
+        <nav className="fixed bottom-0 left-0 right-0 z-40 w-full min-h-[4rem] pb-[env(safe-area-inset-bottom)] bg-white border-t border-[#E1EAE5] px-3 flex items-center justify-around shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            if (tab.highlight) {
+              return (
+                <button
+                  key={tab.id}
+                  onClick={tab.action}
+                  className="flex flex-col items-center justify-center flex-1 -mt-4 group"
+                >
+                  <div className="w-12 h-12 rounded-full bg-[#008C52] text-white flex items-center justify-center shadow-md group-hover:bg-[#006B40] transition">
+                    <Icon className="w-6 h-6 stroke-[2.2px]" />
+                  </div>
+                  <span className="text-[11px] mt-1 font-bold text-[#008C52]">
+                    {tab.label}
+                  </span>
+                </button>
+              );
+            }
+
             return (
               <button
                 key={tab.id}
                 onClick={tab.action}
-                className="flex flex-col items-center justify-center flex-1 -mt-4 group"
+                className={`flex flex-col items-center justify-center flex-1 py-1.5 transition relative group ${
+                  tab.active ? 'text-[#008C52]' : 'text-[#718078] hover:text-[#17231D]'
+                }`}
               >
-                <div className="w-12 h-12 rounded-full bg-[#008C52] text-white flex items-center justify-center shadow-md group-hover:bg-[#006B40] transition">
-                  <Icon className="w-6 h-6 stroke-[2.2px]" />
+                <div className="relative">
+                  <Icon className={`w-5 h-5 ${tab.active ? 'stroke-[2.5px]' : 'stroke-[1.75px]'}`} />
+                  {tab.badge !== undefined && (
+                    <span className="absolute -top-1 -right-2.5 bg-[#008C52] text-white text-[10px] font-bold px-1 rounded-full flex items-center justify-center">
+                      {tab.badge}
+                    </span>
+                  )}
                 </div>
-                <span className="text-[11px] mt-1 font-bold text-[#008C52]">
+                <span className={`text-[11px] mt-1 font-medium ${tab.active ? 'font-bold' : ''}`}>
                   {tab.label}
                 </span>
               </button>
             );
-          }
-
-          return (
-            <button
-              key={tab.id}
-              onClick={tab.action}
-              className={`flex flex-col items-center justify-center flex-1 py-1.5 transition relative group ${
-                tab.active ? 'text-[#008C52]' : 'text-[#718078] hover:text-[#17231D]'
-              }`}
-            >
-              <div className="relative">
-                <Icon className={`w-5 h-5 ${tab.active ? 'stroke-[2.5px]' : 'stroke-[1.75px]'}`} />
-                {tab.badge !== undefined && (
-                  <span className="absolute -top-1 -right-2.5 bg-[#008C52] text-white text-[10px] font-bold px-1 rounded-full flex items-center justify-center">
-                    {tab.badge}
-                  </span>
-                )}
-              </div>
-              <span className={`text-[11px] mt-1 font-medium ${tab.active ? 'font-bold' : ''}`}>
-                {tab.label}
-              </span>
-            </button>
-          );
-        })}
-      </nav>
+          })}
+        </nav>
+      </>
     );
   }
 
@@ -207,24 +213,27 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({ role }) => {
   ];
 
   return (
-    <nav className="h-16 bg-white border-t border-[#E1EAE5] px-3 flex items-center justify-around sticky bottom-0 z-20">
-      {adminTabs.map((tab) => {
-        const Icon = tab.icon;
-        return (
-          <button
-            key={tab.id}
-            onClick={() => showToast(`Navigating to Admin ${tab.label}`)}
-            className={`flex flex-col items-center justify-center flex-1 py-1.5 transition relative ${
-              tab.active ? 'text-[#008C52]' : 'text-[#718078] hover:text-[#17231D]'
-            }`}
-          >
-            <Icon className={`w-5 h-5 ${tab.active ? 'stroke-[2.5px]' : 'stroke-[1.75px]'}`} />
-            <span className={`text-[11px] mt-1 font-medium ${tab.active ? 'font-bold' : ''}`}>
-              {tab.label}
-            </span>
-          </button>
-        );
-      })}
-    </nav>
+    <>
+      <div className="h-20 shrink-0" aria-hidden="true" />
+      <nav className="fixed bottom-0 left-0 right-0 z-40 w-full min-h-[4rem] pb-[env(safe-area-inset-bottom)] bg-white border-t border-[#E1EAE5] px-3 flex items-center justify-around shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+        {adminTabs.map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => showToast(`Navigating to Admin ${tab.label}`)}
+              className={`flex flex-col items-center justify-center flex-1 py-1.5 transition relative ${
+                tab.active ? 'text-[#008C52]' : 'text-[#718078] hover:text-[#17231D]'
+              }`}
+            >
+              <Icon className={`w-5 h-5 ${tab.active ? 'stroke-[2.5px]' : 'stroke-[1.75px]'}`} />
+              <span className={`text-[11px] mt-1 font-medium ${tab.active ? 'font-bold' : ''}`}>
+                {tab.label}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+    </>
   );
 };

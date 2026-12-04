@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, User, Store, ShieldCheck, Sparkles, CheckCircle2, ArrowRight } from 'lucide-react';
+import { ChevronLeft, User, Store, Sparkles } from 'lucide-react';
 import { ResponsiveContainer } from '../components/common/ResponsiveContainer';
 import { PrimaryButton } from '../components/common/PrimaryButton';
+import { StickyBottomBar } from '../components/common/StickyBottomBar';
 import { AppLogo } from '../components/common/AppLogo';
 import { useAuth } from '../context/AuthContext';
 import { UserRole } from '../types';
@@ -22,9 +23,9 @@ export const RoleSelectionPage: React.FC = () => {
   };
 
   return (
-    <ResponsiveContainer maxWidth="max-w-4xl">
-      <div className="flex-1 flex flex-col justify-center py-6 sm:py-10 px-4 sm:px-6">
-        <div className="bg-white rounded-3xl border border-[#E1EAE5] shadow-sm p-6 sm:p-8 md:p-10 max-w-3xl mx-auto w-full transition-all">
+    <ResponsiveContainer>
+      <div className="flex-1 flex flex-col justify-between bg-white p-5 sm:p-8 md:p-10 w-full transition-all">
+        <div>
           {/* Top Bar Navigation */}
           <div className="flex items-center justify-between pb-6 border-b border-[#F1FAF5]">
             <button
@@ -157,25 +158,16 @@ export const RoleSelectionPage: React.FC = () => {
               </div>
             </button>
           </div>
+        </div>
 
-          {/* Action CTA & Admin Link */}
-          <div className="max-w-md mx-auto w-full space-y-4 pt-2">
+          {/* Action CTA */}
+          <StickyBottomBar className="space-y-3">
             <PrimaryButton fullWidth withArrow onClick={handleContinue}>
               Continue as {selectedRole === 'worker' ? 'Worker' : 'Employer / Owner'}
             </PrimaryButton>
 
-            <div className="text-center pt-2">
-              <button
-                onClick={() => navigate('/admin')}
-                className="text-xs font-semibold text-[#718078] hover:text-[#008C52] transition flex items-center justify-center gap-1.5 mx-auto"
-              >
-                <ShieldCheck className="w-4 h-4 text-[#008C52]" />
-                Go to Platform Admin Dashboard →
-              </button>
-            </div>
-
             {/* Legal Links for Play Store & DPDP Compliance */}
-            <div className="flex items-center justify-center gap-3 pt-4 border-t border-[#F1FAF5] text-[11px] text-[#718078]">
+            <div className="flex items-center justify-center gap-3 pt-2 border-t border-[#F1FAF5] text-[11px] text-[#718078]">
               <button onClick={() => navigate('/privacy-policy')} className="hover:text-[#008C52] hover:underline">
                 Privacy Policy
               </button>
@@ -188,8 +180,7 @@ export const RoleSelectionPage: React.FC = () => {
                 Account Deletion
               </button>
             </div>
-          </div>
-        </div>
+          </StickyBottomBar>
       </div>
     </ResponsiveContainer>
   );

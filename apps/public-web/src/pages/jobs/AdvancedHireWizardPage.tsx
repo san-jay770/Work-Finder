@@ -263,7 +263,7 @@ export const AdvancedHireWizardPage: React.FC = () => {
         )}
 
         {/* Form Body */}
-        <div className="flex-1 p-4 pb-28 overflow-y-auto space-y-6">
+        <div className="flex-1 p-4 space-y-6">
           {/* STEP 1: Job Overview */}
           {advancedStep === 1 && (
             <div className="space-y-4">
@@ -830,7 +830,7 @@ export const AdvancedHireWizardPage: React.FC = () => {
         </div>
 
         {/* Bottom Actions Bar */}
-        <div className="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E1EAE5] p-4 flex items-center justify-between gap-3 max-w-2xl mx-auto">
+        <div className="mt-auto bg-white border-t border-[#E1EAE5] p-4 flex items-center justify-between gap-3 w-full">
           {advancedStep < totalSteps ? (
             <>
               <button

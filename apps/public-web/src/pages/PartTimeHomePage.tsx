@@ -21,35 +21,20 @@ import { JobDetailsModal } from '../components/jobs/JobDetailsModal';
 import { LocationModal } from '../components/navigation/LocationModal';
 import { NotificationPanel } from '../components/navigation/NotificationPanel';
 import { NearbyMapModal } from '../components/navigation/NearbyMapModal';
-import { AIRecommendedJobsSection } from '../components/ai/AIRecommendedJobsSection';
 import { PART_TIME_CATEGORIES } from '../data/partTimeJobs';
 import { useApp } from '../context/AppContext';
 import { useRegistration } from '../context/RegistrationContext';
 import { useJob } from '../context/JobContext';
-import { useHiring } from '../context/HiringContext';
-import { useChat } from '../context/ChatContext';
 import { Job } from '../types';
-import { UserCheck, ShieldCheck, Edit3, Calendar, MessageSquare } from 'lucide-react';
 
 export const PartTimeHomePage: React.FC = () => {
   const navigate = useNavigate();
   const { setActiveModalJob, setIsNearbyMapModalOpen, showToast } = useApp();
-  const { savedProfile, isMinor } = useRegistration();
+  const { isMinor } = useRegistration();
   const { publishedPartTimeJobs } = useJob();
-  const { getInterviewsForWorker } = useHiring();
-  const { getUnreadMessagesCount } = useChat();
-
-  const workerInterviews = getInterviewsForWorker();
-  const upcomingInterview = workerInterviews.find(
-    (i) => i.status !== 'COMPLETED' && i.status !== 'CANCELLED' && i.status !== 'DECLINED'
-  );
-  const unreadMsgCount = getUnreadMessagesCount('worker');
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
-
-  const workerName = savedProfile?.personalDetails.fullName || 'Sanjay';
-  const preferredRole = savedProfile?.partTimePreferences?.preferredRole || 'Shop Assistant';
 
   const jobsList: Job[] = publishedPartTimeJobs.length > 0 ? publishedPartTimeJobs : [];
 
@@ -84,56 +69,6 @@ export const PartTimeHomePage: React.FC = () => {
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto pb-6">
           <div className="p-4 sm:p-5 space-y-5">
-            {/* Registered Worker Greeting Banner */}
-            <div className="flex items-center justify-between p-3 rounded-xl bg-[#F7FAF8] border border-[#E1EAE5]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full bg-[#008C52] text-white flex items-center justify-center font-bold text-xs">
-                  {workerName.slice(0, 2).toUpperCase()}
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-[#17231D]">
-                    Welcome back, {workerName}!
-                  </h4>
-                  <p className="text-[11px] text-[#718078] flex items-center gap-1">
-                    <span>Target: {preferredRole}</span>
-                    {isMinor && (
-                      <span className="text-amber-700 font-bold bg-amber-50 px-1.5 rounded">Minor Protected</span>
-                    )}
-                  </p>
-                </div>
-              </div>
-
-              <button
-                onClick={() => navigate('/worker/register/review')}
-                className="text-[11px] font-bold text-[#008C52] bg-[#E7F6EE] px-2.5 py-1 rounded-lg hover:bg-[#D1EFE0] transition flex items-center gap-1"
-              >
-                <Edit3 className="w-3 h-3" /> Profile
-              </button>
-            </div>
-
-            {/* Upcoming Interview or Message Alert Banner */}
-            {upcomingInterview && (
-              <div className="p-3 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-teal-700 shrink-0" />
-                  <div>
-                    <span className="font-bold text-teal-950 block">
-                      Interview Scheduled: {upcomingInterview.scheduledDate} at {upcomingInterview.startTime}
-                    </span>
-                    <p className="text-[11px] text-teal-800">
-                      {upcomingInterview.businessName} • {upcomingInterview.jobTitle}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => navigate('/worker/interviews')}
-                  className="text-xs font-bold text-teal-800 hover:underline shrink-0"
-                >
-                  View Details →
-                </button>
-              </div>
-            )}
-
             {/* Search Bar */}
             <div className="relative">
               <Search className="w-4 h-4 text-[#718078] absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -202,7 +137,7 @@ export const PartTimeHomePage: React.FC = () => {
               <h3 className="text-xs font-bold text-[#17231D] uppercase tracking-wider mb-2.5">
                 Job Categories
               </h3>
-              <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+              <div className="flex items-center gap-2 overflow-x-auto touch-pan-x pb-1 scrollbar-none">
                 <button
                   type="button"
                   onClick={() => setSelectedCategory('All')}
@@ -231,9 +166,6 @@ export const PartTimeHomePage: React.FC = () => {
                 ))}
               </div>
             </div>
-
-            {/* AI Recommended Jobs Section */}
-            <AIRecommendedJobsSection employmentType="Part-Time" maxJobs={3} />
 
             {/* Verified Part-Time Jobs List */}
             <div>

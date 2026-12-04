@@ -109,7 +109,7 @@ export const JobPreviewPage: React.FC = () => {
         </div>
 
         {/* Candidate View Body */}
-        <div className="flex-1 p-4 pb-28 overflow-y-auto space-y-4">
+        <div className="flex-1 p-4 space-y-4">
           {/* Main Hero Card */}
           <div className="bg-white rounded-3xl p-5 border border-[#E1EAE5] shadow-sm space-y-4">
             <div className="flex items-start justify-between gap-3">
@@ -271,7 +271,7 @@ export const JobPreviewPage: React.FC = () => {
         </div>
 
         {/* Bottom Publish / Edit Actions */}
-        <div className="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E1EAE5] p-4 flex items-center justify-between gap-3 max-w-2xl mx-auto shadow-lg">
+        <div className="mt-auto bg-white border-t border-[#E1EAE5] p-4 flex items-center justify-between gap-3 w-full">
           <button
             onClick={() =>
               navigate(

@@ -4,6 +4,7 @@ import { CheckCircle2, Sparkles, MapPin, Briefcase, ArrowRight, ShieldCheck } fr
 import { ResponsiveContainer } from '../../components/common/ResponsiveContainer';
 import { DevicePreviewToggle } from '../../components/common/DevicePreviewToggle';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
+import { StickyBottomBar } from '../../components/common/StickyBottomBar';
 import { useRegistration } from '../../context/RegistrationContext';
 
 export const ProfileCreatedSuccessPage: React.FC = () => {
@@ -29,7 +30,7 @@ export const ProfileCreatedSuccessPage: React.FC = () => {
     <>
       <DevicePreviewToggle />
       <ResponsiveContainer>
-        <div className="flex-1 flex flex-col justify-between p-6 sm:p-8 bg-white text-center">
+        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-6 sm:p-8 bg-white text-center overflow-x-hidden">
           <div className="pt-4" />
 
           {/* Celebration Central Graphic */}
@@ -43,7 +44,7 @@ export const ProfileCreatedSuccessPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="mt-6 space-y-2 max-w-xs">
+            <div className="mt-6 space-y-2 max-w-md">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#008C52] bg-[#E7F6EE] px-3 py-1 rounded-full">
                 Profile Created Successfully
               </span>
@@ -51,12 +52,12 @@ export const ProfileCreatedSuccessPage: React.FC = () => {
                 Your Profile is Ready!
               </h1>
               <p className="text-xs text-[#718078] leading-relaxed">
-                We've configured your JobNest matching engine based on your personal and availability preferences.
+                We've configured your Work Finder matching engine based on your personal and availability preferences.
               </p>
             </div>
 
             {/* Profile Snapshot Card */}
-            <div className="w-full max-w-xs mt-6 p-4 rounded-2xl bg-[#F7FAF8] border border-[#E1EAE5] text-left space-y-2.5">
+            <div className="w-full max-w-md mt-6 p-4 rounded-2xl bg-[#F7FAF8] border border-[#E1EAE5] text-left space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[#17231D]">{name}</span>
                 <span className="text-[11px] font-bold text-[#008C52] bg-[#E7F6EE] px-2 py-0.5 rounded-full">
@@ -81,11 +82,11 @@ export const ProfileCreatedSuccessPage: React.FC = () => {
           </div>
 
           {/* Bottom Go to Home Button */}
-          <div className="pb-4">
+          <StickyBottomBar>
             <PrimaryButton fullWidth withArrow onClick={handleGoHome}>
               Go to Home Feed
             </PrimaryButton>
-          </div>
+          </StickyBottomBar>
         </div>
       </ResponsiveContainer>
     </>

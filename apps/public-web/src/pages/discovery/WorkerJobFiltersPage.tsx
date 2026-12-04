@@ -183,7 +183,7 @@ export const WorkerJobFiltersPage: React.FC = () => {
         </div>
 
         {/* Filter Scrollable Form */}
-        <div className="flex-1 p-4 pb-28 overflow-y-auto space-y-6 text-xs">
+        <div className="flex-1 p-4 space-y-6 text-xs">
           {/* A. Employment Type */}
           <div>
             <label className="block text-xs font-bold text-[#17231D] mb-2 flex items-center justify-between">
@@ -519,7 +519,7 @@ export const WorkerJobFiltersPage: React.FC = () => {
         </div>
 
         {/* Bottom Actions Bar */}
-        <div className="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E1EAE5] p-4 flex items-center justify-between gap-3 max-w-2xl mx-auto shadow-lg">
+        <div className="mt-auto bg-white border-t border-[#E1EAE5] p-4 flex items-center justify-between gap-3 w-full">
           <button
             type="button"
             onClick={handleReset}

@@ -1,11 +1,13 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { AppLanguage, Job, Applicant, NotificationItem } from '../types';
+import { translateText } from '../i18n/translateEngine';
 
 export type ViewportMode = 'responsive' | '320' | '360' | '390' | '412' | '430';
 
 interface AppContextType {
   language: AppLanguage;
   setLanguage: (lang: AppLanguage) => void;
+  t: (text: string) => string;
   savedJobIds: string[];
   toggleSaveJob: (jobId: string) => void;
   isJobSaved: (jobId: string) => boolean;
@@ -159,8 +161,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const showToast = (msg: string) => {
-    setToastMessage(msg);
+    setToastMessage(translateText(msg, language));
   };
+
+  const t = (text: string) => translateText(text, language);
 
   useEffect(() => {
     if (toastMessage) {
@@ -174,6 +178,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       value={{
         language,
         setLanguage,
+        t,
         savedJobIds,
         toggleSaveJob,
         isJobSaved,

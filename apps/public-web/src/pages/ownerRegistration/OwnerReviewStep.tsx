@@ -16,6 +16,7 @@ import { ResponsiveContainer } from '../../components/common/ResponsiveContainer
 import { DevicePreviewToggle } from '../../components/common/DevicePreviewToggle';
 import { OwnerStepHeader } from '../../components/registration/OwnerStepHeader';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
+import { StickyBottomBar } from '../../components/common/StickyBottomBar';
 import { useOwnerRegistration } from '../../context/OwnerRegistrationContext';
 import { useApp } from '../../context/AppContext';
 
@@ -44,7 +45,7 @@ export const OwnerReviewStep: React.FC = () => {
     <>
       <DevicePreviewToggle />
       <ResponsiveContainer>
-        <div className="flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-y-auto">
+        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-x-hidden">
           <div>
             {/* Step 6 Header */}
             <OwnerStepHeader
@@ -190,11 +191,11 @@ export const OwnerReviewStep: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-6 pb-2">
+          <StickyBottomBar>
             <PrimaryButton fullWidth onClick={handleCreateProfile}>
               Create Business Profile
             </PrimaryButton>
-          </div>
+          </StickyBottomBar>
         </div>
       </ResponsiveContainer>
     </>

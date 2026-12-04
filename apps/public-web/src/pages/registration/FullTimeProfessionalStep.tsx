@@ -5,6 +5,7 @@ import { ResponsiveContainer } from '../../components/common/ResponsiveContainer
 import { DevicePreviewToggle } from '../../components/common/DevicePreviewToggle';
 import { RegistrationStepHeader } from '../../components/registration/RegistrationStepHeader';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
+import { StickyBottomBar } from '../../components/common/StickyBottomBar';
 import { TextInput } from '../../components/common/TextInput';
 import { ChipSelector } from '../../components/registration/ChipSelector';
 import { ResumeUpload } from '../../components/registration/ResumeUpload';
@@ -130,8 +131,8 @@ export const FullTimeProfessionalStep: React.FC = () => {
     <>
       <DevicePreviewToggle />
       <ResponsiveContainer>
-        <div className="flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-y-auto">
-          <div>
+        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-x-hidden">
+          <div className="flex-1 flex flex-col">
             {/* Step 3 Header */}
             <RegistrationStepHeader
               step={3}
@@ -140,7 +141,7 @@ export const FullTimeProfessionalStep: React.FC = () => {
               backFallbackUrl="/worker/register/education"
             />
 
-            <form onSubmit={handleContinue} className="space-y-5">
+            <form onSubmit={handleContinue} className="flex-1 flex flex-col gap-5">
               {/* A. Preferred Job Role */}
               <div>
                 <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
@@ -352,11 +353,11 @@ export const FullTimeProfessionalStep: React.FC = () => {
 
               {error && <p className="text-xs text-[#DC4C4C] font-semibold">{error}</p>}
 
-              <div className="pt-2">
+              <StickyBottomBar>
                 <PrimaryButton type="submit" fullWidth withArrow>
                   Continue to Location & Availability
                 </PrimaryButton>
-              </div>
+              </StickyBottomBar>
             </form>
           </div>
         </div>

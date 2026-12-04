@@ -19,6 +19,7 @@ import { ResponsiveContainer } from '../../components/common/ResponsiveContainer
 import { DevicePreviewToggle } from '../../components/common/DevicePreviewToggle';
 import { OwnerStepHeader } from '../../components/registration/OwnerStepHeader';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
+import { StickyBottomBar } from '../../components/common/StickyBottomBar';
 import { useOwnerRegistration } from '../../context/OwnerRegistrationContext';
 import { useApp } from '../../context/AppContext';
 import { BusinessType } from '../../types';
@@ -122,7 +123,7 @@ export const BusinessTypeStep: React.FC = () => {
     <>
       <DevicePreviewToggle />
       <ResponsiveContainer>
-        <div className="flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-y-auto">
+        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-x-hidden">
           <div>
             {/* Step 2 Header */}
             <OwnerStepHeader
@@ -181,11 +182,11 @@ export const BusinessTypeStep: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-2">
+          <StickyBottomBar>
             <PrimaryButton fullWidth withArrow onClick={handleContinue}>
               Continue to Business Information
             </PrimaryButton>
-          </div>
+          </StickyBottomBar>
         </div>
       </ResponsiveContainer>
     </>

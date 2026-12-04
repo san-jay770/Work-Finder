@@ -172,7 +172,7 @@ export const WorkerJobDetailsPage: React.FC = () => {
         </div>
 
         {/* Scrollable Content Body */}
-        <div className="flex-1 p-4 pb-32 space-y-4 overflow-y-auto">
+        <div className="flex-1 p-4 space-y-4">
           {/* Main Card: Company & Position Overview */}
           <div className="bg-white rounded-3xl p-5 border border-[#E1EAE5] shadow-xs space-y-4">
             <div className="flex items-start gap-3.5">
@@ -381,8 +381,8 @@ export const WorkerJobDetailsPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom Fixed Action Bar */}
-        <div className="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E1EAE5] p-3.5 flex items-center justify-between gap-2.5 max-w-2xl mx-auto shadow-xl">
+        {/* Bottom Action Bar */}
+        <div className="mt-auto bg-white border-t border-[#E1EAE5] p-3.5 flex items-center justify-between gap-2.5 w-full">
           {/* Contact options */}
           <button
             type="button"

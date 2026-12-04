@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { School, GraduationCap, Award, Briefcase, ChevronDown, Check } from 'lucide-react';
 import { ResponsiveContainer } from '../../components/common/ResponsiveContainer';
 import { DevicePreviewToggle } from '../../components/common/DevicePreviewToggle';
 import { RegistrationStepHeader } from '../../components/registration/RegistrationStepHeader';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
+import { StickyBottomBar } from '../../components/common/StickyBottomBar';
 import { TextInput } from '../../components/common/TextInput';
 import { ChipSelector } from '../../components/registration/ChipSelector';
 import { useRegistration } from '../../context/RegistrationContext';
@@ -16,7 +16,9 @@ export const EducationStep: React.FC = () => {
   const { education, updateEducation, jobType } = useRegistration();
   const { showToast } = useApp();
 
-  const [category, setCategory] = useState<EducationCategory>(education.category || 'COLLEGE_STUDENT');
+  const [category, setCategory] = useState<EducationCategory | ''>(
+    education.selectedByUser && education.category ? education.category : ''
+  );
 
   // Option A: School state
   const [schoolName, setSchoolName] = useState(education.school?.schoolName || 'Government Boys Higher Secondary School');
@@ -76,6 +78,12 @@ export const EducationStep: React.FC = () => {
   const handleContinue = (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!category) {
+      setError('Please select your education status');
+      showToast('Please select your education status.');
+      return;
+    }
+
     if (category === 'SCHOOL_STUDENT' && !schoolName.trim()) {
       setError('School Name is required');
       return;
@@ -92,6 +100,7 @@ export const EducationStep: React.FC = () => {
     // Build the dynamic education object
     updateEducation({
       category,
+      selectedByUser: true,
       school:
         category === 'SCHOOL_STUDENT'
           ? {
@@ -151,39 +160,37 @@ export const EducationStep: React.FC = () => {
     }
   };
 
-  const categories: { id: EducationCategory; label: string; desc: string; icon: any }[] = [
+  const categories: { id: EducationCategory; label: string; desc: string }[] = [
     {
       id: 'SCHOOL_STUDENT',
       label: 'School Student',
       desc: '10th, 11th, 12th standard students looking for evening slots',
-      icon: School,
     },
     {
       id: 'COLLEGE_STUDENT',
       label: 'College Student',
       desc: 'Undergraduate, Diploma, or Postgraduate students',
-      icon: GraduationCap,
     },
     {
       id: 'GRADUATE',
       label: 'Graduate',
       desc: 'Completed degree, looking for full-time or professional jobs',
-      icon: Award,
     },
     {
       id: 'NOT_STUDYING',
       label: 'Not Studying',
       desc: 'Finished schooling, vocational learners, or job seekers',
-      icon: Briefcase,
     },
   ];
+
+  const selectedCategory = categories.find((c) => c.id === category);
 
   return (
     <>
       <DevicePreviewToggle />
       <ResponsiveContainer>
-        <div className="flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-y-auto">
-          <div>
+        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-x-hidden">
+          <div className="flex-1 flex flex-col">
             {/* Step 2 Header */}
             <RegistrationStepHeader
               step={2}
@@ -192,55 +199,50 @@ export const EducationStep: React.FC = () => {
               backFallbackUrl="/worker/register/personal"
             />
 
-            {/* 4 Selection Cards */}
-            <div className="grid grid-cols-2 gap-2.5 mb-5">
-              {categories.map((c) => {
-                const isSelected = category === c.id;
-                const Icon = c.icon;
-                return (
-                  <button
-                    type="button"
-                    key={c.id}
-                    onClick={() => {
-                      setCategory(c.id);
-                      setError('');
-                    }}
-                    className={`p-3.5 rounded-xl border-2 text-left transition flex flex-col justify-between ${
-                      isSelected
-                        ? 'border-[#008C52] bg-[#E7F6EE]/30 shadow-xs ring-1 ring-[#008C52]'
-                        : 'border-[#E1EAE5] bg-white hover:border-[#13A66A]/40'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between w-full mb-2">
-                      <div
-                        className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                          isSelected ? 'bg-[#008C52] text-white' : 'bg-[#F1FAF5] text-[#008C52]'
-                        }`}
-                      >
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <div
-                        className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                          isSelected ? 'border-[#008C52] bg-[#008C52] text-white' : 'border-[#E1EAE5]'
-                        }`}
-                      >
-                        {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
-                      </div>
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-bold text-[#17231D]">{c.label}</h4>
-                      <p className="text-[10px] text-[#718078] line-clamp-2 mt-0.5">{c.desc}</p>
-                    </div>
-                  </button>
-                );
-              })}
+            {/* Education Status Dropdown */}
+            <div className="mb-5">
+              <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
+                Current Education Status *
+              </label>
+              <select
+                value={category}
+                onChange={(e) => {
+                  const next = e.target.value as EducationCategory;
+                  setCategory(next);
+                  setError('');
+                  updateEducation({
+                    ...education,
+                    category: next,
+                    selectedByUser: true,
+                  });
+                }}
+                className={`w-full h-12 px-3.5 text-xs font-medium rounded-xl border bg-[#F7FAF8] text-[#17231D] outline-none transition focus:bg-white ${
+                  error && !category
+                    ? 'border-[#DC4C4C]'
+                    : 'border-[#E1EAE5] focus:border-[#008C52]'
+                }`}
+              >
+                <option value="" disabled>
+                  Select Education Status
+                </option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+              {selectedCategory && (
+                <p className="text-[11px] text-[#718078] mt-1.5">
+                  {selectedCategory.desc}
+                </p>
+              )}
             </div>
 
             {/* Dynamic Fields for Selected Category */}
-            <form onSubmit={handleContinue} className="space-y-4">
+            <form onSubmit={handleContinue} className="flex-1 flex flex-col gap-4">
               {/* OPTION A: SCHOOL STUDENT */}
               {category === 'SCHOOL_STUDENT' && (
-                <div className="space-y-3.5 p-4 rounded-2xl bg-[#F7FAF8] border border-[#E1EAE5]">
+                <div className="space-y-4 pt-3 border-t border-[#E1EAE5]/60">
                   <h4 className="text-xs font-bold text-[#008C52] uppercase tracking-wider">
                     School Education Details
                   </h4>
@@ -257,37 +259,35 @@ export const EducationStep: React.FC = () => {
                     onChange={(e) => setSchoolLocation(e.target.value)}
                     placeholder="e.g. Rasipuram"
                   />
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
-                        Current Standard *
-                      </label>
-                      <select
-                        value={standard}
-                        onChange={(e) => setStandard(e.target.value as any)}
-                        className="w-full h-12 px-3 text-xs rounded-xl border border-[#E1EAE5] bg-white outline-none"
-                      >
-                        <option value="10th">10th Standard</option>
-                        <option value="11th">11th Standard</option>
-                        <option value="12th">12th Standard</option>
-                        <option value="Other">Other</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
-                        Group / Stream *
-                      </label>
-                      <select
-                        value={group}
-                        onChange={(e) => setGroup(e.target.value as any)}
-                        className="w-full h-12 px-3 text-xs rounded-xl border border-[#E1EAE5] bg-white outline-none"
-                      >
-                        <option value="Commerce">Commerce</option>
-                        <option value="Science">Science (Bio/Maths)</option>
-                        <option value="Arts">Arts / Vocational</option>
-                        <option value="Other">Other</option>
-                      </select>
-                    </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
+                      Current Standard *
+                    </label>
+                    <select
+                      value={standard}
+                      onChange={(e) => setStandard(e.target.value as any)}
+                      className="w-full h-12 px-3.5 text-xs font-medium rounded-xl border border-[#E1EAE5] bg-[#F7FAF8] text-[#17231D] outline-none transition focus:bg-white focus:border-[#008C52]"
+                    >
+                      <option value="10th">10th Standard</option>
+                      <option value="11th">11th Standard</option>
+                      <option value="12th">12th Standard</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
+                      Group / Stream *
+                    </label>
+                    <select
+                      value={group}
+                      onChange={(e) => setGroup(e.target.value as any)}
+                      className="w-full h-12 px-3.5 text-xs font-medium rounded-xl border border-[#E1EAE5] bg-[#F7FAF8] text-[#17231D] outline-none transition focus:bg-white focus:border-[#008C52]"
+                    >
+                      <option value="Commerce">Commerce</option>
+                      <option value="Science">Science (Bio/Maths)</option>
+                      <option value="Arts">Arts / Vocational</option>
+                      <option value="Other">Other</option>
+                    </select>
                   </div>
                   <TextInput
                     label="School Working Hours"
@@ -300,7 +300,7 @@ export const EducationStep: React.FC = () => {
 
               {/* OPTION B: COLLEGE STUDENT */}
               {category === 'COLLEGE_STUDENT' && (
-                <div className="space-y-3.5 p-4 rounded-2xl bg-[#F7FAF8] border border-[#E1EAE5]">
+                <div className="space-y-4 pt-3 border-t border-[#E1EAE5]/60">
                   <h4 className="text-xs font-bold text-[#008C52] uppercase tracking-wider">
                     College Education Details
                   </h4>
@@ -312,96 +312,91 @@ export const EducationStep: React.FC = () => {
                     required
                   />
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
-                        Institution Type
-                      </label>
-                      <select
-                        value={institutionType}
-                        onChange={(e) => setInstitutionType(e.target.value as any)}
-                        className="w-full h-12 px-3 text-xs rounded-xl border border-[#E1EAE5] bg-white outline-none"
-                      >
-                        <option value="Arts and Science College">Arts & Science College</option>
-                        <option value="Engineering College">Engineering College</option>
-                        <option value="Polytechnic">Polytechnic / Diploma</option>
-                        <option value="University">University Campus</option>
-                        <option value="Other">Other</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
-                        Degree *
-                      </label>
-                      <select
-                        value={degree}
-                        onChange={(e) => setDegree(e.target.value)}
-                        className="w-full h-12 px-3 text-xs rounded-xl border border-[#E1EAE5] bg-white outline-none"
-                      >
-                        <option value="B.Com">B.Com</option>
-                        <option value="B.Sc">B.Sc</option>
-                        <option value="B.E">B.E</option>
-                        <option value="B.Tech">B.Tech</option>
-                        <option value="BCA">BCA</option>
-                        <option value="BBA">BBA</option>
-                        <option value="Diploma">Diploma</option>
-                        <option value="BA">BA</option>
-                        <option value="MBA">MBA</option>
-                        <option value="MCA">MCA</option>
-                        <option value="Other">Other</option>
-                      </select>
-                    </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
+                      Institution Type
+                    </label>
+                    <select
+                      value={institutionType}
+                      onChange={(e) => setInstitutionType(e.target.value as any)}
+                      className="w-full h-12 px-3.5 text-xs font-medium rounded-xl border border-[#E1EAE5] bg-[#F7FAF8] text-[#17231D] outline-none transition focus:bg-white focus:border-[#008C52]"
+                    >
+                      <option value="Arts and Science College">Arts & Science College</option>
+                      <option value="Engineering College">Engineering College</option>
+                      <option value="Polytechnic">Polytechnic / Diploma</option>
+                      <option value="University">University Campus</option>
+                      <option value="Other">Other</option>
+                    </select>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <TextInput
-                      label="Department"
-                      value={department}
-                      onChange={(e) => setDepartment(e.target.value)}
-                      placeholder="e.g. Commerce / CS"
-                    />
-                    <TextInput
-                      label="Branch / Specialization"
-                      value={branch}
-                      onChange={(e) => setBranch(e.target.value)}
-                      placeholder="e.g. General / CA"
-                    />
+                  <div>
+                    <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
+                      Degree *
+                    </label>
+                    <select
+                      value={degree}
+                      onChange={(e) => setDegree(e.target.value)}
+                      className="w-full h-12 px-3.5 text-xs font-medium rounded-xl border border-[#E1EAE5] bg-[#F7FAF8] text-[#17231D] outline-none transition focus:bg-white focus:border-[#008C52]"
+                    >
+                      <option value="B.Com">B.Com</option>
+                      <option value="B.Sc">B.Sc</option>
+                      <option value="B.E">B.E</option>
+                      <option value="B.Tech">B.Tech</option>
+                      <option value="BCA">BCA</option>
+                      <option value="BBA">BBA</option>
+                      <option value="Diploma">Diploma</option>
+                      <option value="BA">BA</option>
+                      <option value="MBA">MBA</option>
+                      <option value="MCA">MCA</option>
+                      <option value="Other">Other</option>
+                    </select>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
-                        Current Year
-                      </label>
-                      <select
-                        value={currentYear}
-                        onChange={(e) => setCurrentYear(e.target.value as any)}
-                        className="w-full h-12 px-3 text-xs rounded-xl border border-[#E1EAE5] bg-white outline-none"
-                      >
-                        <option value="1st Year">1st Year</option>
-                        <option value="2nd Year">2nd Year</option>
-                        <option value="3rd Year">3rd Year</option>
-                        <option value="4th Year">4th Year</option>
-                        <option value="Final Year">Final Year</option>
-                      </select>
-                    </div>
+                  <TextInput
+                    label="Department"
+                    value={department}
+                    onChange={(e) => setDepartment(e.target.value)}
+                    placeholder="e.g. Commerce / CS"
+                  />
 
-                    <div>
-                      <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
-                        Graduation Year
-                      </label>
-                      <select
-                        value={gradYear}
-                        onChange={(e) => setGradYear(e.target.value)}
-                        className="w-full h-12 px-3 text-xs rounded-xl border border-[#E1EAE5] bg-white outline-none"
-                      >
-                        <option value="2025">2025</option>
-                        <option value="2026">2026</option>
-                        <option value="2027">2027</option>
-                        <option value="2028">2028</option>
-                      </select>
-                    </div>
+                  <TextInput
+                    label="Branch / Specialization"
+                    value={branch}
+                    onChange={(e) => setBranch(e.target.value)}
+                    placeholder="e.g. General / CA"
+                  />
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
+                      Current Year
+                    </label>
+                    <select
+                      value={currentYear}
+                      onChange={(e) => setCurrentYear(e.target.value as any)}
+                      className="w-full h-12 px-3.5 text-xs font-medium rounded-xl border border-[#E1EAE5] bg-[#F7FAF8] text-[#17231D] outline-none transition focus:bg-white focus:border-[#008C52]"
+                    >
+                      <option value="1st Year">1st Year</option>
+                      <option value="2nd Year">2nd Year</option>
+                      <option value="3rd Year">3rd Year</option>
+                      <option value="4th Year">4th Year</option>
+                      <option value="Final Year">Final Year</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
+                      Graduation Year
+                    </label>
+                    <select
+                      value={gradYear}
+                      onChange={(e) => setGradYear(e.target.value)}
+                      className="w-full h-12 px-3.5 text-xs font-medium rounded-xl border border-[#E1EAE5] bg-[#F7FAF8] text-[#17231D] outline-none transition focus:bg-white focus:border-[#008C52]"
+                    >
+                      <option value="2025">2025</option>
+                      <option value="2026">2026</option>
+                      <option value="2027">2027</option>
+                      <option value="2028">2028</option>
+                    </select>
                   </div>
 
                   <TextInput
@@ -415,7 +410,7 @@ export const EducationStep: React.FC = () => {
 
               {/* OPTION C: GRADUATE */}
               {category === 'GRADUATE' && (
-                <div className="space-y-3.5 p-4 rounded-2xl bg-[#F7FAF8] border border-[#E1EAE5]">
+                <div className="space-y-4 pt-3 border-t border-[#E1EAE5]/60">
                   <h4 className="text-xs font-bold text-[#008C52] uppercase tracking-wider">
                     Graduation Information
                   </h4>
@@ -432,20 +427,18 @@ export const EducationStep: React.FC = () => {
                     onChange={(e) => setGradUni(e.target.value)}
                     placeholder="e.g. Anna University, Madras University"
                   />
-                  <div className="grid grid-cols-2 gap-3">
-                    <TextInput
-                      label="Passing Year"
-                      value={passingYear}
-                      onChange={(e) => setPassingYear(e.target.value)}
-                      placeholder="e.g. 2024"
-                    />
-                    <TextInput
-                      label="CGPA / Percentage"
-                      value={cgpa}
-                      onChange={(e) => setCgpa(e.target.value)}
-                      placeholder="e.g. 8.2 CGPA or 78%"
-                    />
-                  </div>
+                  <TextInput
+                    label="Passing Year"
+                    value={passingYear}
+                    onChange={(e) => setPassingYear(e.target.value)}
+                    placeholder="e.g. 2024"
+                  />
+                  <TextInput
+                    label="CGPA / Percentage"
+                    value={cgpa}
+                    onChange={(e) => setCgpa(e.target.value)}
+                    placeholder="e.g. 8.2 CGPA or 78%"
+                  />
                   <TextInput
                     label="Certifications (Optional)"
                     value={certifications}
@@ -457,7 +450,7 @@ export const EducationStep: React.FC = () => {
 
               {/* OPTION D: NOT STUDYING */}
               {category === 'NOT_STUDYING' && (
-                <div className="space-y-3.5 p-4 rounded-2xl bg-[#F7FAF8] border border-[#E1EAE5]">
+                <div className="space-y-4 pt-3 border-t border-[#E1EAE5]/60">
                   <h4 className="text-xs font-bold text-[#008C52] uppercase tracking-wider">
                     Practical & Vocational Background
                   </h4>
@@ -468,7 +461,7 @@ export const EducationStep: React.FC = () => {
                     <select
                       value={highestEdu}
                       onChange={(e) => setHighestEdu(e.target.value)}
-                      className="w-full h-12 px-3 text-xs rounded-xl border border-[#E1EAE5] bg-white outline-none"
+                      className="w-full h-12 px-3.5 text-xs font-medium rounded-xl border border-[#E1EAE5] bg-[#F7FAF8] text-[#17231D] outline-none transition focus:bg-white focus:border-[#008C52]"
                     >
                       <option value="12th Standard Passed">12th Standard Passed</option>
                       <option value="10th Standard Passed">10th Standard Passed</option>
@@ -513,11 +506,11 @@ export const EducationStep: React.FC = () => {
                 <p className="text-xs text-[#DC4C4C] font-semibold">{error}</p>
               )}
 
-              <div className="pt-3">
+              <StickyBottomBar>
                 <PrimaryButton type="submit" fullWidth withArrow>
                   Continue to Job Preferences
                 </PrimaryButton>
-              </div>
+              </StickyBottomBar>
             </form>
           </div>
         </div>

@@ -7,9 +7,8 @@ export const PrivacyPolicyPage: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <ResponsiveContainer maxWidth="max-w-4xl">
-      <div className="py-6 sm:py-10 px-4 sm:px-6">
-        <div className="bg-white rounded-3xl border border-[#E1EAE5] shadow-sm p-6 sm:p-10">
+    <ResponsiveContainer>
+      <div className="flex-1 flex flex-col bg-white p-5 sm:p-8 md:p-10 w-full">
           {/* Header */}
           <div className="flex items-center justify-between pb-6 border-b border-[#F1FAF5]">
             <button
@@ -104,7 +103,6 @@ export const PrivacyPolicyPage: React.FC = () => {
               </div>
             </section>
           </div>
-        </div>
       </div>
     </ResponsiveContainer>
   );

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, MapPin, Clock, School, ChevronDown } from 'lucide-react';
 import { ResponsiveContainer } from '../components/common/ResponsiveContainer';
 import { PrimaryButton } from '../components/common/PrimaryButton';
+import { StickyBottomBar } from '../components/common/StickyBottomBar';
 import { DevicePreviewToggle } from '../components/common/DevicePreviewToggle';
 
 export const PartTimeJobDetailsPage: React.FC = () => {
@@ -21,7 +22,7 @@ export const PartTimeJobDetailsPage: React.FC = () => {
     <>
       <DevicePreviewToggle />
       <ResponsiveContainer>
-        <div className="flex-1 flex flex-col justify-between p-6 sm:p-8 bg-white overflow-y-auto">
+        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-6 sm:p-8 bg-white overflow-x-hidden">
           <div>
             {/* Top Back Button */}
             <div className="pt-2 pb-4">
@@ -126,11 +127,11 @@ export const PartTimeJobDetailsPage: React.FC = () => {
           </div>
 
           {/* Bottom Button */}
-          <div className="pt-8 pb-2">
+          <StickyBottomBar>
             <PrimaryButton fullWidth withArrow onClick={handleContinue}>
               Continue
             </PrimaryButton>
-          </div>
+          </StickyBottomBar>
         </div>
       </ResponsiveContainer>
     </>

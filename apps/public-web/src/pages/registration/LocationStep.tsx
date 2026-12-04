@@ -5,6 +5,7 @@ import { ResponsiveContainer } from '../../components/common/ResponsiveContainer
 import { DevicePreviewToggle } from '../../components/common/DevicePreviewToggle';
 import { RegistrationStepHeader } from '../../components/registration/RegistrationStepHeader';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
+import { StickyBottomBar } from '../../components/common/StickyBottomBar';
 import { TextInput } from '../../components/common/TextInput';
 import { ChipSelector } from '../../components/registration/ChipSelector';
 import { useRegistration } from '../../context/RegistrationContext';
@@ -127,8 +128,8 @@ export const LocationStep: React.FC = () => {
     <>
       <DevicePreviewToggle />
       <ResponsiveContainer>
-        <div className="flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-y-auto">
-          <div>
+        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-x-hidden">
+          <div className="flex-1 flex flex-col">
             {/* Step 4 Header */}
             <RegistrationStepHeader
               step={4}
@@ -141,7 +142,7 @@ export const LocationStep: React.FC = () => {
               }
             />
 
-            <form onSubmit={handleContinue} className="space-y-5">
+            <form onSubmit={handleContinue} className="flex-1 flex flex-col gap-5">
               {/* A. Location Selection Options */}
               <div className="space-y-2">
                 <label className="block text-xs font-semibold text-[#17231D]">
@@ -193,42 +194,36 @@ export const LocationStep: React.FC = () => {
                 </div>
               </div>
 
-              {/* Location Fields */}
-              <div className="p-4 rounded-2xl bg-[#F7FAF8] border border-[#E1EAE5] space-y-3">
-                <div className="grid grid-cols-2 gap-3">
-                  <TextInput
-                    label="City / Town *"
-                    value={city}
-                    onChange={(e) => {
-                      setCity(e.target.value);
-                      setError('');
-                    }}
-                    placeholder="e.g. Rasipuram / Coimbatore"
-                    required
-                  />
-                  <TextInput
-                    label="District"
-                    value={district}
-                    onChange={(e) => setDistrict(e.target.value)}
-                    placeholder="e.g. Namakkal"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <TextInput
-                    label="Area / Locality"
-                    value={area}
-                    onChange={(e) => setArea(e.target.value)}
-                    placeholder="e.g. New Bus Stand Area"
-                  />
-                  <TextInput
-                    label="Pincode"
-                    value={pincode}
-                    onChange={(e) => setPincode(e.target.value)}
-                    placeholder="e.g. 637408"
-                  />
-                </div>
-
+              {/* Location Fields (No outer box, stacked vertically) */}
+              <div className="space-y-4">
+                <TextInput
+                  label="City / Town *"
+                  value={city}
+                  onChange={(e) => {
+                    setCity(e.target.value);
+                    setError('');
+                  }}
+                  placeholder="e.g. Rasipuram / Coimbatore"
+                  required
+                />
+                <TextInput
+                  label="District"
+                  value={district}
+                  onChange={(e) => setDistrict(e.target.value)}
+                  placeholder="e.g. Namakkal"
+                />
+                <TextInput
+                  label="Area / Locality"
+                  value={area}
+                  onChange={(e) => setArea(e.target.value)}
+                  placeholder="e.g. New Bus Stand Area"
+                />
+                <TextInput
+                  label="Pincode"
+                  value={pincode}
+                  onChange={(e) => setPincode(e.target.value)}
+                  placeholder="e.g. 637408"
+                />
                 <TextInput
                   label="State"
                   value={stateName}
@@ -263,26 +258,24 @@ export const LocationStep: React.FC = () => {
                 </div>
               </div>
 
-              {/* C. Part-Time Availability Section (Only for Part-Time) */}
+              {/* C. Part-Time Availability Section (No outer box, stacked vertically) */}
               {jobType === 'PART_TIME' && (
-                <div className="p-4 rounded-2xl bg-[#F1FAF5] border border-[#13A66A]/20 space-y-3">
+                <div className="space-y-4 pt-3 border-t border-[#E1EAE5]/60">
                   <h4 className="text-xs font-bold text-[#006B40] uppercase tracking-wider">
                     Part-Time Shift Availability
                   </h4>
-                  <div className="grid grid-cols-2 gap-3">
-                    <TextInput
-                      label="Available From"
-                      value={ptStart}
-                      onChange={(e) => setPtStart(e.target.value)}
-                      placeholder="e.g. 05:00 PM"
-                    />
-                    <TextInput
-                      label="Available Until"
-                      value={ptEnd}
-                      onChange={(e) => setPtEnd(e.target.value)}
-                      placeholder="e.g. 10:00 PM"
-                    />
-                  </div>
+                  <TextInput
+                    label="Available From"
+                    value={ptStart}
+                    onChange={(e) => setPtStart(e.target.value)}
+                    placeholder="e.g. 05:00 PM"
+                  />
+                  <TextInput
+                    label="Available Until"
+                    value={ptEnd}
+                    onChange={(e) => setPtEnd(e.target.value)}
+                    placeholder="e.g. 10:00 PM"
+                  />
                   <div>
                     <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
                       Max Daily Working Hours
@@ -290,7 +283,7 @@ export const LocationStep: React.FC = () => {
                     <select
                       value={ptMaxHours}
                       onChange={(e) => setPtMaxHours(e.target.value)}
-                      className="w-full h-11 px-3 text-xs rounded-xl border border-[#E1EAE5] bg-white outline-none"
+                      className="w-full h-12 px-3.5 text-xs font-medium rounded-xl border border-[#E1EAE5] bg-[#F7FAF8] text-[#17231D] outline-none transition focus:bg-white focus:border-[#008C52]"
                     >
                       <option value="3 Hours">3 Hours / Day</option>
                       <option value="4 Hours">4 Hours / Day</option>
@@ -303,7 +296,7 @@ export const LocationStep: React.FC = () => {
 
               {/* D. Full-Time Availability Section (Only for Full-Time) */}
               {jobType === 'FULL_TIME' && (
-                <div className="p-4 rounded-2xl bg-[#F1FAF5] border border-[#13A66A]/20 space-y-3">
+                <div className="space-y-4 pt-3 border-t border-[#E1EAE5]/60">
                   <h4 className="text-xs font-bold text-[#006B40] uppercase tracking-wider">
                     Full-Time Work Mode & Relocation
                   </h4>
@@ -356,11 +349,11 @@ export const LocationStep: React.FC = () => {
 
               {error && <p className="text-xs text-[#DC4C4C] font-semibold">{error}</p>}
 
-              <div className="pt-2">
+              <StickyBottomBar>
                 <PrimaryButton type="submit" fullWidth withArrow>
                   Continue to Review Profile
                 </PrimaryButton>
-              </div>
+              </StickyBottomBar>
             </form>
           </div>
         </div>

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Briefcase, Clock, Sparkles } from 'lucide-react';
 import { ResponsiveContainer } from '../components/common/ResponsiveContainer';
 import { PrimaryButton } from '../components/common/PrimaryButton';
+import { StickyBottomBar } from '../components/common/StickyBottomBar';
 import { useAuth } from '../context/AuthContext';
 import { useRegistration } from '../context/RegistrationContext';
 import { WorkerJobType } from '../types';
@@ -23,9 +24,9 @@ export const WorkerJobTypePage: React.FC = () => {
   };
 
   return (
-    <ResponsiveContainer maxWidth="max-w-4xl">
-      <div className="flex-1 flex flex-col justify-center py-6 sm:py-10 px-4 sm:px-6">
-        <div className="bg-white rounded-3xl border border-[#E1EAE5] shadow-sm p-6 sm:p-8 md:p-10 max-w-3xl mx-auto w-full transition-all">
+    <ResponsiveContainer>
+      <div className="flex-1 flex flex-col justify-between bg-white p-5 sm:p-8 md:p-10 w-full transition-all">
+        <div>
           {/* Top Back Button */}
           <div className="flex items-center justify-between pb-6 border-b border-[#F1FAF5]">
             <button
@@ -151,14 +152,14 @@ export const WorkerJobTypePage: React.FC = () => {
               </div>
             </button>
           </div>
+        </div>
 
           {/* Action Button */}
-          <div className="max-w-md mx-auto w-full pt-2">
+          <StickyBottomBar>
             <PrimaryButton fullWidth withArrow onClick={handleContinue}>
               Continue
             </PrimaryButton>
-          </div>
-        </div>
+          </StickyBottomBar>
       </div>
     </ResponsiveContainer>
   );

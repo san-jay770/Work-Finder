@@ -15,6 +15,7 @@ import {
 import { ResponsiveContainer } from '../components/common/ResponsiveContainer';
 import { DevicePreviewToggle } from '../components/common/DevicePreviewToggle';
 import { PrimaryButton } from '../components/common/PrimaryButton';
+import { StickyBottomBar } from '../components/common/StickyBottomBar';
 import { FULL_TIME_JOBS } from '../data/fullTimeJobs';
 import { PART_TIME_JOBS } from '../data/partTimeJobs';
 import { useApp } from '../context/AppContext';
@@ -74,7 +75,7 @@ export const JobDetailsPage: React.FC = () => {
         </header>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto pb-24">
+        <div className="flex-1">
           {/* Header Banner Image matching Screen 10 */}
           <div className="h-44 w-full bg-gradient-to-r from-slate-800 via-slate-700 to-slate-900 relative flex items-center justify-center text-white overflow-hidden">
             <div className="absolute inset-0 bg-cover bg-center opacity-40 mix-blend-overlay" />
@@ -161,8 +162,8 @@ export const JobDetailsPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Sticky Apply Now Button matching Screen 10 */}
-        <div className="p-4 bg-white border-t border-[#E1EAE5] sticky bottom-0 z-20 shadow-[0_-2px_8px_rgba(0,0,0,0.03)]">
+        {/* Bottom Apply Now Button */}
+        <StickyBottomBar className="px-5 py-4 border-t border-[#E1EAE5] bg-white">
           {applied ? (
             <div className="w-full h-12 rounded-xl bg-[#E7F6EE] border border-[#008C52] text-[#006B40] flex items-center justify-center font-bold text-xs gap-1.5">
               <Check className="w-4 h-4" /> Application Submitted
@@ -177,7 +178,7 @@ export const JobDetailsPage: React.FC = () => {
               Apply Now
             </PrimaryButton>
           )}
-        </div>
+        </StickyBottomBar>
       </ResponsiveContainer>
     </>
   );

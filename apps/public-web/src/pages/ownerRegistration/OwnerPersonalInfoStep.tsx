@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Phone, ShieldCheck, Mail, User, Edit2 } from 'lucide-react';
+import { Phone, ShieldCheck } from 'lucide-react';
 import { ResponsiveContainer } from '../../components/common/ResponsiveContainer';
 import { DevicePreviewToggle } from '../../components/common/DevicePreviewToggle';
 import { OwnerStepHeader } from '../../components/registration/OwnerStepHeader';
 import { PhotoUpload } from '../../components/registration/PhotoUpload';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
+import { StickyBottomBar } from '../../components/common/StickyBottomBar';
 import { TextInput } from '../../components/common/TextInput';
-import { Modal } from '../../components/common/Modal';
-import { PhoneInput } from '../../components/common/PhoneInput';
-import { OTPInput } from '../../components/auth/OTPInput';
 import { useOwnerRegistration } from '../../context/OwnerRegistrationContext';
 import { useApp } from '../../context/AppContext';
 import { OwnerDesignation } from '../../types';
@@ -29,11 +27,6 @@ export const OwnerPersonalInfoStep: React.FC = () => {
     ownerPersonalDetails.contactPreference || 'Both'
   );
 
-  // Change phone modal
-  const [isPhoneModalOpen, setIsPhoneModalOpen] = useState(false);
-  const [newPhone, setNewPhone] = useState('');
-  const [phoneStep, setPhoneStep] = useState<'input' | 'otp'>('input');
-
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   const validate = (): boolean => {
@@ -44,7 +37,9 @@ export const OwnerPersonalInfoStep: React.FC = () => {
       errs.fullName = 'Name must be at least 2 characters';
     }
 
-    if (email && email.trim()) {
+    if (!email.trim()) {
+      errs.email = 'Email address is required';
+    } else {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(email.trim())) {
         errs.email = 'Please enter a valid email address';
@@ -61,7 +56,7 @@ export const OwnerPersonalInfoStep: React.FC = () => {
 
     updateOwnerPersonalDetails({
       fullName: fullName.trim(),
-      email: email.trim() || undefined,
+      email: email.trim(),
       profilePhoto: photo || undefined,
       designation,
       contactPreference,
@@ -71,23 +66,12 @@ export const OwnerPersonalInfoStep: React.FC = () => {
     navigate('/owner/register/business-type');
   };
 
-  const handleVerifyNewPhone = (code: string) => {
-    if (code === '123456') {
-      updateOwnerPersonalDetails({ phone: newPhone });
-      setIsPhoneModalOpen(false);
-      setPhoneStep('input');
-      showToast('Phone number updated and verified! ✅');
-    } else {
-      showToast('Invalid OTP. Use demo code 123456.');
-    }
-  };
-
   return (
     <>
       <DevicePreviewToggle />
       <ResponsiveContainer>
-        <div className="flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-y-auto">
-          <div>
+        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-x-hidden">
+          <div className="flex-1 flex flex-col">
             {/* Step 1 Header */}
             <OwnerStepHeader
               step={1}
@@ -96,7 +80,7 @@ export const OwnerPersonalInfoStep: React.FC = () => {
               backFallbackUrl="/login/owner"
             />
 
-            <form onSubmit={handleContinue} className="space-y-4">
+            <form onSubmit={handleContinue} className="flex-1 flex flex-col gap-4">
               {/* Profile Photo */}
               <PhotoUpload
                 photoUrl={photo}
@@ -128,30 +112,17 @@ export const OwnerPersonalInfoStep: React.FC = () => {
                     <span className="text-xs font-bold text-[#17231D]">
                       +91 {ownerPersonalDetails.phone || '9876543210'}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#008C52] bg-[#E7F6EE] px-2 py-0.5 rounded-full border border-[#13A66A]/20">
-                      <ShieldCheck className="w-3 h-3 text-[#008C52]" />
-                      Verified
-                    </span>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setNewPhone('');
-                      setPhoneStep('input');
-                      setIsPhoneModalOpen(true);
-                    }}
-                    className="text-xs font-bold text-[#008C52] hover:underline flex items-center gap-1"
-                  >
-                    <Edit2 className="w-3 h-3" />
-                    Change
-                  </button>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#008C52] bg-[#E7F6EE] px-2 py-0.5 rounded-full border border-[#13A66A]/20">
+                    <ShieldCheck className="w-3 h-3 text-[#008C52]" />
+                    Verified
+                  </span>
                 </div>
               </div>
 
-              {/* Email Address */}
+              {/* Email Address * (Compulsory) */}
               <TextInput
-                label="Official Email Address (Optional)"
+                label="Official Email Address *"
                 type="email"
                 placeholder="e.g. arun.owner@greenbite.com"
                 value={email}
@@ -160,6 +131,7 @@ export const OwnerPersonalInfoStep: React.FC = () => {
                   if (errors.email) setErrors({ ...errors, email: '' });
                 }}
                 error={errors.email}
+                required
               />
 
               {/* Designation */}
@@ -208,53 +180,14 @@ export const OwnerPersonalInfoStep: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-4">
+              <StickyBottomBar>
                 <PrimaryButton type="submit" fullWidth withArrow>
                   Continue to Business Type
                 </PrimaryButton>
-              </div>
+              </StickyBottomBar>
             </form>
           </div>
         </div>
-
-        {/* Change Phone Modal */}
-        <Modal
-          isOpen={isPhoneModalOpen}
-          onClose={() => setIsPhoneModalOpen(false)}
-          title="Change Business Phone Number"
-        >
-          {phoneStep === 'input' ? (
-            <div className="space-y-4">
-              <p className="text-xs text-[#718078]">
-                Enter your new business mobile number. We will send an OTP code for verification.
-              </p>
-              <PhoneInput
-                value={newPhone}
-                onChange={(val) => setNewPhone(val)}
-                label="New Mobile Number"
-              />
-              <PrimaryButton
-                fullWidth
-                onClick={() => {
-                  if (newPhone.length >= 10) {
-                    setPhoneStep('otp');
-                    showToast('Demo OTP sent: 123456');
-                  } else {
-                    showToast('Enter valid 10-digit number');
-                  }
-                }}
-              >
-                Send Verification Code
-              </PrimaryButton>
-            </div>
-          ) : (
-            <OTPInput
-              phone={newPhone}
-              onVerify={handleVerifyNewPhone}
-              onChangePhone={() => setPhoneStep('input')}
-            />
-          )}
-        </Modal>
       </ResponsiveContainer>
     </>
   );

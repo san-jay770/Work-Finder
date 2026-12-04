@@ -19,7 +19,6 @@ import { ProfileSetupLoadingPage } from './pages/ProfileSetupLoadingPage';
 import { FullTimeHomePage } from './pages/FullTimeHomePage';
 import { PartTimeHomePage } from './pages/PartTimeHomePage';
 import { OwnerHomePage } from './pages/OwnerHomePage';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { JobDetailsPage } from './pages/JobDetailsPage';
 
 // Phase 2: Complete Worker Registration System Screens
@@ -73,27 +72,6 @@ import { WorkerApplicationDetailsPage } from './pages/worker/WorkerApplicationDe
 import { MessagesPage } from './pages/chat/MessagesPage';
 import { NotificationsPage } from './pages/notifications/NotificationsPage';
 
-// Phase 7: Complete Admin Web Dashboard and Platform Management System
-import { AdminProvider } from './context/AdminContext';
-import { AdminLoginPage } from './pages/admin/AdminLoginPage';
-import { AdminOverviewPage } from './pages/admin/AdminOverviewPage';
-import { AdminWorkersPage } from './pages/admin/AdminWorkersPage';
-import { AdminOwnersPage } from './pages/admin/AdminOwnersPage';
-import { AdminBusinessesPage } from './pages/admin/AdminBusinessesPage';
-import { AdminVerificationsPage } from './pages/admin/AdminVerificationsPage';
-import { AdminJobsPage } from './pages/admin/AdminJobsPage';
-import { AdminModerationPage } from './pages/admin/AdminModerationPage';
-import { AdminApplicationsPage } from './pages/admin/AdminApplicationsPage';
-import { AdminReportsPage } from './pages/admin/AdminReportsPage';
-import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage';
-import { AdminSkillsPage } from './pages/admin/AdminSkillsPage';
-import { AdminLocationsPage } from './pages/admin/AdminLocationsPage';
-import { AdminNotificationsPage } from './pages/admin/AdminNotificationsPage';
-import { AdminAnalyticsPage } from './pages/admin/AdminAnalyticsPage';
-import { AdminAuditLogsPage } from './pages/admin/AdminAuditLogsPage';
-import { AdminRolesPage } from './pages/admin/AdminRolesPage';
-import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
-
 // Phase 8: Complete AI Intelligence and Smart Job Matching System
 import { AIProviderComponent } from './context/AIContext';
 import { WorkerResumeAnalyzerPage } from './pages/worker/WorkerResumeAnalyzerPage';
@@ -102,7 +80,6 @@ import { WorkerSkillGapAnalyzerPage } from './pages/worker/WorkerSkillGapAnalyze
 import { OwnerAIJobDescriptionPage } from './pages/owner/OwnerAIJobDescriptionPage';
 import { OwnerAIHiringAssistantPage } from './pages/owner/OwnerAIHiringAssistantPage';
 import { OwnerCandidateMatchingPage } from './pages/owner/OwnerCandidateMatchingPage';
-import { AdminAIInsightsPage } from './pages/admin/AdminAIInsightsPage';
 
 // Phase 11: Production Hardening, Legal, Settings & Account Deletion (Google Play & DPDP)
 import { PrivacyPolicyPage } from './pages/legal/PrivacyPolicyPage';
@@ -110,6 +87,7 @@ import { TermsPage } from './pages/legal/TermsPage';
 import { AccountDeletionPage } from './pages/legal/AccountDeletionPage';
 import { WorkerSettingsPage } from './pages/worker/WorkerSettingsPage';
 import { OwnerSettingsPage } from './pages/owner/OwnerSettingsPage';
+import { AutoTranslateBridge } from './components/common/AutoTranslateBridge';
 
 export default function App() {
   return (
@@ -124,8 +102,8 @@ export default function App() {
                     <NotificationProvider>
                       <ChatProvider>
                         <HiringProvider>
-                          <AdminProvider>
                             <AIProviderComponent>
+                              <AutoTranslateBridge />
                               <Toast />
                               <Routes>
                               {/* Root redirects to Splash */}
@@ -223,32 +201,6 @@ export default function App() {
                               <Route path="/terms" element={<TermsPage />} />
                               <Route path="/delete-account" element={<AccountDeletionPage />} />
 
-                              {/* PHASE 7: Complete Admin Web Dashboard and Platform Management System */}
-                              <Route path="/admin/login" element={<AdminLoginPage />} />
-                              <Route path="/admin" element={<Navigate to="/admin/overview" replace />} />
-                              <Route path="/admin/overview" element={<AdminOverviewPage />} />
-                              <Route path="/admin/workers" element={<AdminWorkersPage />} />
-                              <Route path="/admin/workers/:workerId" element={<AdminWorkersPage />} />
-                              <Route path="/admin/owners" element={<AdminOwnersPage />} />
-                              <Route path="/admin/owners/:ownerId" element={<AdminOwnersPage />} />
-                              <Route path="/admin/businesses" element={<AdminBusinessesPage />} />
-                              <Route path="/admin/businesses/:businessId" element={<AdminBusinessesPage />} />
-                              <Route path="/admin/verifications" element={<AdminVerificationsPage />} />
-                              <Route path="/admin/verifications/:verificationId" element={<AdminVerificationsPage />} />
-                              <Route path="/admin/jobs" element={<AdminJobsPage />} />
-                              <Route path="/admin/jobs/:jobId" element={<AdminJobsPage />} />
-                              <Route path="/admin/moderation" element={<AdminModerationPage />} />
-                              <Route path="/admin/applications" element={<AdminApplicationsPage />} />
-                              <Route path="/admin/reports" element={<AdminReportsPage />} />
-                              <Route path="/admin/categories" element={<AdminCategoriesPage />} />
-                              <Route path="/admin/skills" element={<AdminSkillsPage />} />
-                              <Route path="/admin/locations" element={<AdminLocationsPage />} />
-                              <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
-                              <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
-                              <Route path="/admin/audit-logs" element={<AdminAuditLogsPage />} />
-                              <Route path="/admin/roles" element={<AdminRolesPage />} />
-                              <Route path="/admin/settings" element={<AdminSettingsPage />} />
-
                               {/* PHASE 8: Complete AI Intelligence and Smart Job Matching System */}
                               {/* Worker AI Features */}
                               <Route path="/worker/resume-analyzer" element={<WorkerResumeAnalyzerPage />} />
@@ -260,14 +212,10 @@ export default function App() {
                               <Route path="/owner/ai-hiring-assistant" element={<OwnerAIHiringAssistantPage />} />
                               <Route path="/owner/jobs/:jobId/candidates" element={<OwnerCandidateMatchingPage />} />
 
-                              {/* Admin AI Features */}
-                              <Route path="/admin/ai-insights" element={<AdminAIInsightsPage />} />
-
                               {/* Catch-all */}
                               <Route path="*" element={<Navigate to="/splash" replace />} />
                             </Routes>
                           </AIProviderComponent>
-                        </AdminProvider>
                         </HiringProvider>
                       </ChatProvider>
                     </NotificationProvider>

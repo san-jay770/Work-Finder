@@ -9,16 +9,12 @@ interface ResponsiveContainerProps {
 
 export const ResponsiveContainer: React.FC<ResponsiveContainerProps> = ({
   children,
-  isDashboard = false,
-  maxWidth,
   className = '',
 }) => {
-  const containerMaxWidth = maxWidth || (isDashboard ? 'max-w-7xl' : 'max-w-4xl');
-
   return (
-    <div className="w-full min-h-screen bg-[#F7FAF8] flex flex-col selection:bg-[#E7F6EE] selection:text-[#006B40]">
+    <div className="w-full max-w-full min-h-screen bg-[#F7FAF8] flex flex-col selection:bg-[#E7F6EE] selection:text-[#006B40] overflow-x-clip overscroll-x-none touch-pan-y">
       <div
-        className={`w-full flex-1 flex flex-col ${containerMaxWidth} mx-auto relative ${className}`}
+        className={`w-full max-w-full min-w-0 flex-1 flex flex-col relative overflow-x-clip ${className}`}
       >
         {children}
       </div>

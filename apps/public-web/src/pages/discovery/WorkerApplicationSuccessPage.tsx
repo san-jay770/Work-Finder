@@ -29,8 +29,8 @@ export const WorkerApplicationSuccessPage: React.FC = () => {
 
   return (
     <ResponsiveContainer>
-      <div className="flex-1 flex flex-col justify-between p-6 sm:p-8 bg-white text-center">
-        <div className="max-w-md mx-auto w-full pt-6 space-y-5">
+      <div className="flex-1 flex flex-col justify-between p-5 sm:p-8 bg-white text-center w-full">
+        <div className="w-full max-w-lg mx-auto pt-4 space-y-5">
           {/* Green Check Animation Badge */}
           <div className="w-20 h-20 rounded-full bg-[#E7F6EE] text-[#008C52] flex items-center justify-center mx-auto shadow-sm border border-[#13A66A]/20">
             <CheckCircle2 className="w-12 h-12 stroke-[2.2px]" />
@@ -87,7 +87,7 @@ export const WorkerApplicationSuccessPage: React.FC = () => {
         </div>
 
         {/* Action Buttons */}
-        <div className="max-w-md mx-auto w-full pt-8 pb-4 space-y-2.5">
+        <div className="w-full max-w-lg mx-auto pt-8 pb-4 space-y-2.5">
           <button
             type="button"
             onClick={() => navigate('/worker/applied')}

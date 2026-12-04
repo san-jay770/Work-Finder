@@ -70,7 +70,7 @@ export const AdminLoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7FAF8] flex flex-col justify-center items-center p-4 selection:bg-[#E7F6EE] selection:text-[#006B40]">
+    <div className="min-h-screen w-full bg-white sm:bg-[#F7FAF8] flex flex-col justify-center items-center p-5 sm:p-6 selection:bg-[#E7F6EE] selection:text-[#006B40]">
       {/* Brand Header */}
       <div className="text-center mb-6">
         <div className="inline-flex items-center gap-2 mb-2">
@@ -80,7 +80,7 @@ export const AdminLoginPage: React.FC = () => {
           </span>
         </div>
         <h1 className="text-xl sm:text-2xl font-black text-[#17231D] tracking-tight">
-          JobNest Administration
+          Work Finder Administration
         </h1>
         <p className="text-xs text-[#718078] mt-1">
           Secure, isolated management portal for verified operations.

@@ -3,12 +3,14 @@ import { WorkerJobType } from './index';
 export type EducationCategory = 'SCHOOL_STUDENT' | 'COLLEGE_STUDENT' | 'GRADUATE' | 'NOT_STUDYING';
 
 export interface UserPersonalDetails {
+  firstName?: string;
+  lastName?: string;
   fullName: string;
   phone: string;
   email?: string;
   dateOfBirth: string; // YYYY-MM-DD
   profilePhoto?: string; // base64 or preview URL
-  gender?: 'Male' | 'Female' | 'Other' | 'Prefer not to say';
+  gender?: 'Male' | 'Female' | 'Other' | 'Others' | 'Prefer not to say';
   isMinor?: boolean;
 }
 
@@ -53,6 +55,7 @@ export interface NotStudyingEducationDetails {
 
 export interface WorkerEducation {
   category: EducationCategory;
+  selectedByUser?: boolean;
   school?: SchoolEducationDetails;
   college?: CollegeEducationDetails;
   graduate?: GraduateEducationDetails;

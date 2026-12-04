@@ -85,23 +85,10 @@ export const RegistrationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       const saved = localStorage.getItem(DRAFT_KEY);
       if (saved) {
         const parsed: WorkerRegistrationProgress = JSON.parse(saved);
-        if (parsed.education) return parsed.education;
+        if (parsed.education && parsed.education.selectedByUser) return parsed.education;
       }
     } catch {}
-    return {
-      category: 'COLLEGE_STUDENT',
-      college: {
-        collegeName: 'Sri Ramakrishna College of Arts & Science',
-        institutionType: 'Arts and Science College',
-        degree: 'B.Com',
-        department: 'Commerce',
-        branch: 'General',
-        currentYear: '2nd Year',
-        graduationYear: '2026',
-        collegeLocation: 'Coimbatore / Rasipuram',
-        studyTiming: '8:30 AM – 1:30 PM (Morning College)',
-      },
-    };
+    return {};
   });
 
   const [partTimePreferences, setPartTimePreferencesState] = useState<Partial<PartTimePreferences>>(() => {

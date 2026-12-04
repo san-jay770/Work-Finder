@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShieldCheck, Calendar, Mail, User, Phone, AlertCircle, Edit2 } from 'lucide-react';
+import { ShieldCheck, Phone, AlertCircle } from 'lucide-react';
 import { ResponsiveContainer } from '../../components/common/ResponsiveContainer';
 import { DevicePreviewToggle } from '../../components/common/DevicePreviewToggle';
 import { RegistrationStepHeader } from '../../components/registration/RegistrationStepHeader';
 import { PhotoUpload } from '../../components/registration/PhotoUpload';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
+import { StickyBottomBar } from '../../components/common/StickyBottomBar';
 import { TextInput } from '../../components/common/TextInput';
-import { Modal } from '../../components/common/Modal';
-import { OTPInput } from '../../components/auth/OTPInput';
-import { PhoneInput } from '../../components/common/PhoneInput';
 import { useRegistration } from '../../context/RegistrationContext';
 import { useApp } from '../../context/AppContext';
 
@@ -18,17 +16,18 @@ export const PersonalInfoStep: React.FC = () => {
   const { personalDetails, updatePersonalDetails, isMinor } = useRegistration();
   const { showToast } = useApp();
 
+  const existingParts = (personalDetails.fullName || '').trim().split(/\s+/);
+  const defaultFirst = personalDetails.firstName ?? (existingParts[0] || '');
+  const defaultLast =
+    personalDetails.lastName ?? (existingParts.length > 1 ? existingParts.slice(1).join(' ') : '');
+
   // Local Form State
-  const [fullName, setFullName] = useState(personalDetails.fullName || '');
+  const [firstName, setFirstName] = useState(defaultFirst);
+  const [lastName, setLastName] = useState(defaultLast);
   const [email, setEmail] = useState(personalDetails.email || '');
   const [dob, setDob] = useState(personalDetails.dateOfBirth || '2004-06-15');
   const [photo, setPhoto] = useState(personalDetails.profilePhoto || '');
-  const [gender, setGender] = useState(personalDetails.gender || 'Male');
-
-  // Change phone modal state
-  const [isPhoneModalOpen, setIsPhoneModalOpen] = useState(false);
-  const [newPhone, setNewPhone] = useState('');
-  const [phoneStep, setPhoneStep] = useState<'input' | 'otp'>('input');
+  const [gender, setGender] = useState<string>(personalDetails.gender || '');
 
   // Validation errors
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
@@ -36,13 +35,23 @@ export const PersonalInfoStep: React.FC = () => {
   const validate = (): boolean => {
     const errs: { [key: string]: string } = {};
 
-    if (!fullName.trim()) {
-      errs.fullName = 'Full Name is required';
-    } else if (fullName.trim().length < 2) {
-      errs.fullName = 'Please enter at least 2 characters';
+    if (!photo) {
+      errs.photo = 'Profile photo is required';
     }
 
-    if (email && email.trim()) {
+    if (!firstName.trim()) {
+      errs.firstName = 'First name is required';
+    } else if (firstName.trim().length < 2) {
+      errs.firstName = 'Please enter at least 2 characters';
+    }
+
+    if (!lastName.trim()) {
+      errs.lastName = 'Last name is required';
+    }
+
+    if (!email.trim()) {
+      errs.email = 'Email address is required';
+    } else {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(email.trim())) {
         errs.email = 'Please enter a valid email address';
@@ -64,19 +73,30 @@ export const PersonalInfoStep: React.FC = () => {
       }
     }
 
+    if (!gender) {
+      errs.gender = 'Please select your gender';
+    }
+
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
   const handleContinue = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (!validate()) {
+      showToast('Please complete all required fields.');
+      return;
+    }
+
+    const combinedFullName = `${firstName.trim()} ${lastName.trim()}`.trim();
 
     updatePersonalDetails({
-      fullName: fullName.trim(),
-      email: email.trim() || undefined,
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      fullName: combinedFullName,
+      email: email.trim(),
       dateOfBirth: dob,
-      profilePhoto: photo || undefined,
+      profilePhoto: photo,
       gender: gender as any,
     });
 
@@ -84,59 +104,59 @@ export const PersonalInfoStep: React.FC = () => {
     navigate('/worker/register/education');
   };
 
-  const handleVerifyNewPhone = (code: string) => {
-    if (code === '123456') {
-      updatePersonalDetails({ phone: newPhone });
-      setIsPhoneModalOpen(false);
-      setPhoneStep('input');
-      showToast('Phone number updated and verified! ✅');
-    } else {
-      showToast('Invalid OTP. Use demo code 123456.');
-    }
-  };
-
   return (
     <>
       <DevicePreviewToggle />
       <ResponsiveContainer>
-        <div className="flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-y-auto">
-          <div>
+        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-x-hidden">
+          <div className="flex-1 flex flex-col">
             {/* Step 1 Header */}
             <RegistrationStepHeader
               step={1}
               title="Let's Get to Know You"
-              description="Enter your personal details to create your JobNest profile."
+              description="Enter your personal details to create your Work Finder profile."
               backFallbackUrl="/worker/select-job-type"
             />
 
-            <form onSubmit={handleContinue} className="space-y-4">
-              {/* Profile Photo Upload */}
+            <form onSubmit={handleContinue} className="flex-1 flex flex-col gap-4">
+              {/* Centered Compulsory Profile Photo with Crop & Edit */}
               <PhotoUpload
                 photoUrl={photo}
                 onChange={(url) => {
                   setPhoto(url);
                   updatePersonalDetails({ profilePhoto: url });
+                  if (errors.photo) setErrors({ ...errors, photo: '' });
                 }}
-                onRemove={() => {
-                  setPhoto('');
-                  updatePersonalDetails({ profilePhoto: undefined });
-                }}
+                error={errors.photo}
               />
 
-              {/* Full Name */}
-              <TextInput
-                label="Full Name *"
-                placeholder="Enter your full name"
-                value={fullName}
-                onChange={(e) => {
-                  setFullName(e.target.value);
-                  if (errors.fullName) setErrors({ ...errors, fullName: '' });
-                }}
-                error={errors.fullName}
-                required
-              />
+              {/* First Name & Last Name (Stacked Vertically) */}
+              <div className="space-y-4">
+                <TextInput
+                  label="First Name *"
+                  placeholder="Enter first name"
+                  value={firstName}
+                  onChange={(e) => {
+                    setFirstName(e.target.value);
+                    if (errors.firstName) setErrors({ ...errors, firstName: '' });
+                  }}
+                  error={errors.firstName}
+                  required
+                />
+                <TextInput
+                  label="Last Name *"
+                  placeholder="Enter last name"
+                  value={lastName}
+                  onChange={(e) => {
+                    setLastName(e.target.value);
+                    if (errors.lastName) setErrors({ ...errors, lastName: '' });
+                  }}
+                  error={errors.lastName}
+                  required
+                />
+              </div>
 
-              {/* Verified Mobile Number */}
+              {/* Verified Mobile Number (Read-only, no Change button) */}
               <div>
                 <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
                   Mobile Number (Verified)
@@ -147,30 +167,17 @@ export const PersonalInfoStep: React.FC = () => {
                     <span className="text-xs font-bold text-[#17231D]">
                       +91 {personalDetails.phone || '9876543210'}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#008C52] bg-[#E7F6EE] px-2 py-0.5 rounded-full border border-[#13A66A]/20">
-                      <ShieldCheck className="w-3 h-3 text-[#008C52]" />
-                      Verified
-                    </span>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setNewPhone('');
-                      setPhoneStep('input');
-                      setIsPhoneModalOpen(true);
-                    }}
-                    className="text-xs font-bold text-[#008C52] hover:underline flex items-center gap-1"
-                  >
-                    <Edit2 className="w-3 h-3" />
-                    Change
-                  </button>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#008C52] bg-[#E7F6EE] px-2 py-0.5 rounded-full border border-[#13A66A]/20">
+                    <ShieldCheck className="w-3 h-3 text-[#008C52]" />
+                    Verified
+                  </span>
                 </div>
               </div>
 
-              {/* Email Address */}
+              {/* Email Address * (Compulsory) */}
               <TextInput
-                label="Email Address (Optional)"
+                label="Email Address *"
                 type="email"
                 placeholder="Enter your email address"
                 value={email}
@@ -179,6 +186,7 @@ export const PersonalInfoStep: React.FC = () => {
                   if (errors.email) setErrors({ ...errors, email: '' });
                 }}
                 error={errors.email}
+                required
               />
 
               {/* Date of Birth with Minor Safeguard Indicator */}
@@ -217,79 +225,43 @@ export const PersonalInfoStep: React.FC = () => {
                 )}
               </div>
 
-              {/* Gender (Optional) */}
+              {/* Gender * (Compulsory Dropdown) */}
               <div>
                 <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
-                  Gender (Optional)
+                  Gender *
                 </label>
-                <div className="grid grid-cols-4 gap-2">
-                  {['Male', 'Female', 'Other', 'Skip'].map((g) => {
-                    const isSelected = gender === g || (g === 'Skip' && !gender);
-                    return (
-                      <button
-                        type="button"
-                        key={g}
-                        onClick={() => setGender(g === 'Skip' ? undefined : (g as any))}
-                        className={`h-10 rounded-xl text-xs font-semibold transition ${
-                          isSelected
-                            ? 'bg-[#008C52] text-white shadow-xs'
-                            : 'bg-[#F7FAF8] text-[#718078] border border-[#E1EAE5] hover:bg-gray-100'
-                        }`}
-                      >
-                        {g}
-                      </button>
-                    );
-                  })}
-                </div>
+                <select
+                  value={gender}
+                  onChange={(e) => {
+                    setGender(e.target.value);
+                    if (errors.gender) setErrors({ ...errors, gender: '' });
+                  }}
+                  className={`w-full h-12 px-3.5 text-xs font-medium rounded-xl border bg-[#F7FAF8] text-[#17231D] outline-none transition focus:bg-white ${
+                    errors.gender
+                      ? 'border-[#DC4C4C]'
+                      : 'border-[#E1EAE5] focus:border-[#008C52]'
+                  }`}
+                >
+                  <option value="" disabled>
+                    Select Gender
+                  </option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Others">Others</option>
+                </select>
+                {errors.gender && (
+                  <p className="text-[11px] text-[#DC4C4C] mt-1 font-medium">{errors.gender}</p>
+                )}
               </div>
 
-              <div className="pt-4">
+              <StickyBottomBar>
                 <PrimaryButton type="submit" fullWidth withArrow>
                   Continue to Education
                 </PrimaryButton>
-              </div>
+              </StickyBottomBar>
             </form>
           </div>
         </div>
-
-        {/* Change Phone Modal */}
-        <Modal
-          isOpen={isPhoneModalOpen}
-          onClose={() => setIsPhoneModalOpen(false)}
-          title="Change Phone Number"
-        >
-          {phoneStep === 'input' ? (
-            <div className="space-y-4">
-              <p className="text-xs text-[#718078]">
-                Enter your new mobile number. We will send an OTP verification code.
-              </p>
-              <PhoneInput
-                value={newPhone}
-                onChange={(val) => setNewPhone(val)}
-                label="New Mobile Number"
-              />
-              <PrimaryButton
-                fullWidth
-                onClick={() => {
-                  if (newPhone.length >= 10) {
-                    setPhoneStep('otp');
-                    showToast('Demo OTP sent: 123456');
-                  } else {
-                    showToast('Enter valid 10-digit number');
-                  }
-                }}
-              >
-                Send Verification Code
-              </PrimaryButton>
-            </div>
-          ) : (
-            <OTPInput
-              phone={newPhone}
-              onVerify={handleVerifyNewPhone}
-              onChangePhone={() => setPhoneStep('input')}
-            />
-          )}
-        </Modal>
       </ResponsiveContainer>
     </>
   );

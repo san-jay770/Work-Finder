@@ -5,8 +5,10 @@ import { ResponsiveContainer } from '../../components/common/ResponsiveContainer
 import { DevicePreviewToggle } from '../../components/common/DevicePreviewToggle';
 import { RegistrationStepHeader } from '../../components/registration/RegistrationStepHeader';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
+import { StickyBottomBar } from '../../components/common/StickyBottomBar';
 import { TextInput } from '../../components/common/TextInput';
 import { ChipSelector } from '../../components/registration/ChipSelector';
+import { MultiSelectDropdown } from '../../components/registration/MultiSelectDropdown';
 import { useRegistration } from '../../context/RegistrationContext';
 import { useApp } from '../../context/AppContext';
 
@@ -57,7 +59,6 @@ export const PartTimePreferencesStep: React.FC = () => {
   );
   const [salaryMin, setSalaryMin] = useState(partTimePreferences.expectedSalaryMin || '350');
   const [salaryMax, setSalaryMax] = useState(partTimePreferences.expectedSalaryMax || '500');
-  const [negotiable, setNegotiable] = useState(partTimePreferences.salaryNegotiable ?? true);
 
   const [hoursType, setHoursType] = useState<any>(partTimePreferences.workingHoursType || 'Evening');
   const [customStartTime, setCustomStartTime] = useState(partTimePreferences.customStartTime || '05:00 PM');
@@ -68,15 +69,16 @@ export const PartTimePreferencesStep: React.FC = () => {
   );
 
   const [expLevel, setExpLevel] = useState<any>(partTimePreferences.experienceLevel || 'Less than 6 Months');
-  const [expDesc, setExpDesc] = useState(partTimePreferences.experienceDescription || '');
   const [joining, setJoining] = useState<any>(partTimePreferences.joiningAvailability || 'Immediate Joining');
 
   const [error, setError] = useState('');
 
-  // Collect available roles based on selected categories
-  const suggestedRoles = Array.from(
+  // Collect available roles based on selected categories (with fallback list)
+  const categoryRoles = Array.from(
     new Set(categories.flatMap((cat) => CATEGORY_ROLE_MAP[cat] || []))
   );
+  const allFallbackRoles = Array.from(new Set(Object.values(CATEGORY_ROLE_MAP).flat()));
+  const roleOptions = categoryRoles.length > 0 ? categoryRoles : allFallbackRoles;
 
   const handleContinue = (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,7 +88,7 @@ export const PartTimePreferencesStep: React.FC = () => {
       return;
     }
 
-    if (!preferredRole && !customRole) {
+    if ((!preferredRole || preferredRole === '__CUSTOM__') && !customRole.trim()) {
       setError('Please choose or enter your preferred job role.');
       return;
     }
@@ -103,13 +105,11 @@ export const PartTimePreferencesStep: React.FC = () => {
       salaryFrequency,
       expectedSalaryMin: salaryMin,
       expectedSalaryMax: salaryMax,
-      salaryNegotiable: negotiable,
       workingHoursType: hoursType,
       customStartTime: hoursType === 'Custom Timing' ? customStartTime : undefined,
       customEndTime: hoursType === 'Custom Timing' ? customEndTime : undefined,
       availableDays: days,
       experienceLevel: expLevel,
-      experienceDescription: expDesc.trim() || undefined,
       joiningAvailability: joining,
     });
 
@@ -121,8 +121,8 @@ export const PartTimePreferencesStep: React.FC = () => {
     <>
       <DevicePreviewToggle />
       <ResponsiveContainer>
-        <div className="flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-y-auto">
-          <div>
+        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-x-hidden">
+          <div className="flex-1 flex flex-col">
             {/* Step 3 Header */}
             <RegistrationStepHeader
               step={3}
@@ -131,173 +131,136 @@ export const PartTimePreferencesStep: React.FC = () => {
               backFallbackUrl="/worker/register/education"
             />
 
-            <form onSubmit={handleContinue} className="space-y-5">
-              {/* A. Preferred Job Categories */}
-              <ChipSelector
+            <form onSubmit={handleContinue} className="flex-1 flex flex-col gap-5">
+              {/* A. Preferred Job Categories (Multi-Select Dropdown) */}
+              <MultiSelectDropdown
                 label="Preferred Job Categories (Select multiple)"
+                placeholder="Select preferred job categories"
                 options={ALL_CATEGORIES}
                 selected={categories}
                 onChange={(newCats) => {
                   setCategories(newCats);
                   setError('');
                 }}
+                customPlaceholder="Add other category..."
                 required
               />
 
-              {/* B. Preferred Job Role */}
-              <div>
-                <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
+              {/* B. Preferred Job Role (Dropdown) */}
+              <div className="space-y-2.5">
+                <label className="block text-xs font-semibold text-[#17231D]">
                   Preferred Job Role *
                 </label>
-                {suggestedRoles.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mb-2">
-                    {suggestedRoles.slice(0, 8).map((role) => (
-                      <button
-                        type="button"
-                        key={role}
-                        onClick={() => {
-                          setPreferredRole(role);
-                          setCustomRole('');
-                        }}
-                        className={`px-2.5 py-1 rounded-md text-xs font-medium transition ${
-                          preferredRole === role && !customRole
-                            ? 'bg-[#008C52] text-white font-bold'
-                            : 'bg-[#F7FAF8] text-[#17231D] border border-[#E1EAE5]'
-                        }`}
-                      >
-                        {role}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <TextInput
-                  placeholder="Or type a custom job role (e.g. Night Cashier)"
-                  value={customRole}
-                  onChange={(e) => setCustomRole(e.target.value)}
-                />
-              </div>
-
-              {/* C. Expected Salary with Clear Frequency Labeling */}
-              <div className="p-4 rounded-2xl bg-[#F7FAF8] border border-[#E1EAE5] space-y-3">
-                <label className="block text-xs font-bold text-[#17231D]">
-                  What is your expected salary?
-                </label>
-
-                {/* Frequency selector */}
-                <div className="grid grid-cols-4 gap-1.5">
-                  {(['Per Hour', 'Per Day', 'Per Week', 'Per Month'] as const).map((freq) => (
-                    <button
-                      type="button"
-                      key={freq}
-                      onClick={() => setSalaryFrequency(freq)}
-                      className={`h-9 rounded-lg text-xs font-semibold transition ${
-                        salaryFrequency === freq
-                          ? 'bg-[#008C52] text-white'
-                          : 'bg-white text-[#718078] border border-[#E1EAE5]'
-                      }`}
-                    >
-                      {freq}
-                    </button>
+                <select
+                  value={
+                    preferredRole === '__CUSTOM__' || (customRole && !roleOptions.includes(preferredRole))
+                      ? '__CUSTOM__'
+                      : roleOptions.includes(preferredRole)
+                      ? preferredRole
+                      : ''
+                  }
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setError('');
+                    if (val === '__CUSTOM__') {
+                      setPreferredRole('__CUSTOM__');
+                    } else {
+                      setPreferredRole(val);
+                      setCustomRole('');
+                    }
+                  }}
+                  className="w-full h-12 px-3.5 text-xs font-medium rounded-xl border border-[#E1EAE5] bg-[#F7FAF8] text-[#17231D] outline-none transition focus:bg-white focus:border-[#008C52]"
+                >
+                  <option value="" disabled>
+                    Select preferred job role
+                  </option>
+                  {roleOptions.map((role) => (
+                    <option key={role} value={role}>
+                      {role}
+                    </option>
                   ))}
-                </div>
+                  <option value="__CUSTOM__">Other (Enter Custom Role)</option>
+                </select>
 
-                {/* Min & Max inputs */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <span className="text-[11px] text-[#718078] font-medium block mb-1">
-                      Minimum (₹)
-                    </span>
-                    <input
-                      type="number"
-                      value={salaryMin}
-                      onChange={(e) => setSalaryMin(e.target.value)}
-                      placeholder="e.g. 350"
-                      className="w-full h-11 px-3 text-xs font-bold rounded-xl border border-[#E1EAE5] bg-white outline-none focus:border-[#008C52]"
-                    />
-                  </div>
-                  <div>
-                    <span className="text-[11px] text-[#718078] font-medium block mb-1">
-                      Target / Max (₹)
-                    </span>
-                    <input
-                      type="number"
-                      value={salaryMax}
-                      onChange={(e) => setSalaryMax(e.target.value)}
-                      placeholder="e.g. 500"
-                      className="w-full h-11 px-3 text-xs font-bold rounded-xl border border-[#E1EAE5] bg-white outline-none focus:border-[#008C52]"
-                    />
-                  </div>
-                </div>
-
-                {/* Pre-suggested quick ranges */}
-                <div className="flex flex-wrap gap-2 pt-1 text-[11px]">
-                  <span className="text-[#718078] self-center">Quick pick:</span>
-                  {[
-                    { label: '₹200–₹300 / Day', min: '200', max: '300' },
-                    { label: '₹300–₹500 / Day', min: '300', max: '500' },
-                    { label: '₹500–₹700 / Day', min: '500', max: '700' },
-                  ].map((pill) => (
-                    <button
-                      type="button"
-                      key={pill.label}
-                      onClick={() => {
-                        setSalaryFrequency('Per Day');
-                        setSalaryMin(pill.min);
-                        setSalaryMax(pill.max);
-                      }}
-                      className="px-2 py-0.5 rounded-full bg-white border border-[#E1EAE5] text-[#006B40] font-semibold hover:border-[#008C52]"
-                    >
-                      {pill.label}
-                    </button>
-                  ))}
-                </div>
-
-                <label className="flex items-center gap-2 cursor-pointer pt-1">
-                  <input
-                    type="checkbox"
-                    checked={negotiable}
-                    onChange={(e) => setNegotiable(e.target.checked)}
-                    className="rounded text-[#008C52] focus:ring-[#008C52]"
+                {(preferredRole === '__CUSTOM__' || Boolean(customRole)) && (
+                  <TextInput
+                    placeholder="Enter custom job role (e.g. Night Cashier)"
+                    value={customRole}
+                    onChange={(e) => {
+                      setCustomRole(e.target.value);
+                      setError('');
+                    }}
                   />
-                  <span className="text-xs text-[#718078]">Salary is negotiable based on shift hours</span>
-                </label>
+                )}
               </div>
 
-              {/* D. Preferred Working Hours */}
-              <div>
-                <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
-                  Preferred Working Hours
-                </label>
-                <div className="grid grid-cols-3 gap-2 mb-2">
-                  {[
-                    'Morning (6 AM - 12 PM)',
-                    'Afternoon (12 PM - 5 PM)',
-                    'Evening (5 PM - 10 PM)',
-                    'Night Shift',
-                    'Flexible',
-                    'Custom Timing',
-                  ].map((slot) => {
-                    const key = slot.split(' ')[0];
-                    const isSelected = hoursType === key || (key === 'Custom' && hoursType === 'Custom Timing');
-                    return (
-                      <button
-                        type="button"
-                        key={slot}
-                        onClick={() => setHoursType(key === 'Custom' ? 'Custom Timing' : key)}
-                        className={`p-2 rounded-xl text-left border text-xs font-semibold transition ${
-                          isSelected
-                            ? 'border-[#008C52] bg-[#E7F6EE] text-[#006B40]'
-                            : 'border-[#E1EAE5] bg-[#F7FAF8] text-[#17231D]'
-                        }`}
-                      >
-                        {slot}
-                      </button>
-                    );
-                  })}
+              {/* C. Expected Salary (No outer box, dropdown frequency, stacked Min & Target) */}
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
+                    What is your expected salary?
+                  </label>
+                  <select
+                    value={salaryFrequency}
+                    onChange={(e) => setSalaryFrequency(e.target.value as any)}
+                    className="w-full h-12 px-3.5 text-xs font-medium rounded-xl border border-[#E1EAE5] bg-[#F7FAF8] text-[#17231D] outline-none transition focus:bg-white focus:border-[#008C52]"
+                  >
+                    <option value="Per Hour">Per Hour</option>
+                    <option value="Per Day">Per Day</option>
+                    <option value="Per Week">Per Week</option>
+                    <option value="Per Month">Per Month</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
+                    Minimum (₹)
+                  </label>
+                  <input
+                    type="number"
+                    value={salaryMin}
+                    onChange={(e) => setSalaryMin(e.target.value)}
+                    placeholder="e.g. 350"
+                    className="w-full h-12 px-3.5 text-xs font-bold rounded-xl border border-[#E1EAE5] bg-[#F7FAF8] text-[#17231D] outline-none transition focus:bg-white focus:border-[#008C52]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
+                    Target / Max (₹)
+                  </label>
+                  <input
+                    type="number"
+                    value={salaryMax}
+                    onChange={(e) => setSalaryMax(e.target.value)}
+                    placeholder="e.g. 500"
+                    className="w-full h-12 px-3.5 text-xs font-bold rounded-xl border border-[#E1EAE5] bg-[#F7FAF8] text-[#17231D] outline-none transition focus:bg-white focus:border-[#008C52]"
+                  />
+                </div>
+              </div>
+
+              {/* D. Preferred Working Hours (Dropdown) */}
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
+                    Preferred Working Hours
+                  </label>
+                  <select
+                    value={hoursType}
+                    onChange={(e) => setHoursType(e.target.value as any)}
+                    className="w-full h-12 px-3.5 text-xs font-medium rounded-xl border border-[#E1EAE5] bg-[#F7FAF8] text-[#17231D] outline-none transition focus:bg-white focus:border-[#008C52]"
+                  >
+                    <option value="Morning">Morning (6 AM - 12 PM)</option>
+                    <option value="Afternoon">Afternoon (12 PM - 5 PM)</option>
+                    <option value="Evening">Evening (5 PM - 10 PM)</option>
+                    <option value="Night">Night Shift</option>
+                    <option value="Flexible">Flexible</option>
+                    <option value="Custom Timing">Custom Timing</option>
+                  </select>
                 </div>
 
                 {hoursType === 'Custom Timing' && (
-                  <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-[#F7FAF8] border border-[#E1EAE5]">
+                  <div className="space-y-3">
                     <TextInput
                       label="Start Time"
                       value={customStartTime}
@@ -324,7 +287,7 @@ export const PartTimePreferencesStep: React.FC = () => {
                 required
               />
 
-              {/* F. Work Experience */}
+              {/* F. Work Experience (No Experience Details box) */}
               <div>
                 <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
                   Previous Work Experience
@@ -332,7 +295,7 @@ export const PartTimePreferencesStep: React.FC = () => {
                 <select
                   value={expLevel}
                   onChange={(e) => setExpLevel(e.target.value as any)}
-                  className="w-full h-12 px-3 text-xs rounded-xl border border-[#E1EAE5] bg-[#F7FAF8] outline-none"
+                  className="w-full h-12 px-3.5 text-xs font-medium rounded-xl border border-[#E1EAE5] bg-[#F7FAF8] text-[#17231D] outline-none transition focus:bg-white focus:border-[#008C52]"
                 >
                   <option value="No Experience">No Experience (Fresher Welcome)</option>
                   <option value="Less than 6 Months">Less than 6 Months</option>
@@ -340,49 +303,32 @@ export const PartTimePreferencesStep: React.FC = () => {
                   <option value="1–2 Years">1–2 Years</option>
                   <option value="More than 2 Years">More than 2 Years</option>
                 </select>
-
-                {expLevel !== 'No Experience' && (
-                  <div className="mt-2">
-                    <TextInput
-                      label="Experience Details (Optional)"
-                      value={expDesc}
-                      onChange={(e) => setExpDesc(e.target.value)}
-                      placeholder="e.g. Worked at grocery billing desk during summer holidays"
-                    />
-                  </div>
-                )}
               </div>
 
-              {/* G. Joining Availability */}
+              {/* G. Joining Availability (Dropdown) */}
               <div>
                 <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
                   Joining Availability
                 </label>
-                <div className="grid grid-cols-4 gap-2">
-                  {['Immediate Joining', 'Within 1 Week', 'Within 15 Days', 'Flexible'].map((item) => (
-                    <button
-                      type="button"
-                      key={item}
-                      onClick={() => setJoining(item as any)}
-                      className={`h-10 rounded-xl text-xs font-semibold transition ${
-                        joining === item
-                          ? 'bg-[#008C52] text-white'
-                          : 'bg-[#F7FAF8] text-[#718078] border border-[#E1EAE5]'
-                      }`}
-                    >
-                      {item.replace(' Joining', '')}
-                    </button>
-                  ))}
-                </div>
+                <select
+                  value={joining}
+                  onChange={(e) => setJoining(e.target.value as any)}
+                  className="w-full h-12 px-3.5 text-xs font-medium rounded-xl border border-[#E1EAE5] bg-[#F7FAF8] text-[#17231D] outline-none transition focus:bg-white focus:border-[#008C52]"
+                >
+                  <option value="Immediate Joining">Immediate</option>
+                  <option value="Within 1 Week">Within 1 Week</option>
+                  <option value="Within 15 Days">Within 15 Days</option>
+                  <option value="Flexible">Flexible</option>
+                </select>
               </div>
 
               {error && <p className="text-xs text-[#DC4C4C] font-semibold">{error}</p>}
 
-              <div className="pt-2">
+              <StickyBottomBar>
                 <PrimaryButton type="submit" fullWidth withArrow>
                   Continue to Location & Availability
                 </PrimaryButton>
-              </div>
+              </StickyBottomBar>
             </form>
           </div>
         </div>

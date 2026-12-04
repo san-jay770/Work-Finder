@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Check } from 'lucide-react';
 import { ResponsiveContainer } from '../components/common/ResponsiveContainer';
 import { PrimaryButton } from '../components/common/PrimaryButton';
+import { StickyBottomBar } from '../components/common/StickyBottomBar';
 import { DevicePreviewToggle } from '../components/common/DevicePreviewToggle';
 import { useApp } from '../context/AppContext';
 import { AppLanguage } from '../types';
@@ -33,9 +34,9 @@ export const LanguagePage: React.FC = () => {
   };
 
   return (
-    <ResponsiveContainer maxWidth="max-w-3xl">
-      <div className="flex-1 flex flex-col justify-center py-6 sm:py-10 px-4 sm:px-6">
-        <div className="bg-white rounded-3xl border border-[#E1EAE5] shadow-sm p-6 sm:p-8 max-w-2xl mx-auto w-full transition-all">
+    <ResponsiveContainer>
+      <div className="flex-1 flex flex-col justify-between bg-white p-5 sm:p-8 md:p-10 w-full transition-all">
+        <div>
           {/* Top Back Button */}
           <div className="flex items-center justify-between pb-4 border-b border-[#F1FAF5]">
             <button
@@ -76,7 +77,7 @@ export const LanguagePage: React.FC = () => {
                     <span className="text-2xl" role="img" aria-label={lang.name}>
                       {lang.flag}
                     </span>
-                    <div className="text-left">
+                    <div className="text-left" data-no-translate="true">
                       <div className="text-sm font-bold">{lang.nativeName}</div>
                       <div className="text-[11px] text-[#718078]">{lang.name}</div>
                     </div>
@@ -96,14 +97,14 @@ export const LanguagePage: React.FC = () => {
               );
             })}
           </div>
+        </div>
 
           {/* Bottom Button */}
-          <div className="max-w-md mx-auto w-full pt-2">
+          <StickyBottomBar>
             <PrimaryButton fullWidth withArrow onClick={handleContinue}>
               Continue
             </PrimaryButton>
-          </div>
-        </div>
+          </StickyBottomBar>
       </div>
     </ResponsiveContainer>
   );

@@ -23,32 +23,15 @@ import { NearbyMapModal } from '../components/navigation/NearbyMapModal';
 import { AIRecommendedJobsSection } from '../components/ai/AIRecommendedJobsSection';
 import { FULL_TIME_COMPANIES } from '../data/fullTimeJobs';
 import { useApp } from '../context/AppContext';
-import { useRegistration } from '../context/RegistrationContext';
 import { useJob } from '../context/JobContext';
-import { useHiring } from '../context/HiringContext';
-import { useChat } from '../context/ChatContext';
-import { Edit3, Calendar, MessageSquare } from 'lucide-react';
 
 export const FullTimeHomePage: React.FC = () => {
   const navigate = useNavigate();
   const { setActiveModalJob, showToast } = useApp();
-  const { savedProfile } = useRegistration();
   const { publishedFullTimeJobs, publishedPartTimeJobs } = useJob();
-  const { getInterviewsForWorker } = useHiring();
-  const { getUnreadMessagesCount } = useChat();
-
-  const workerInterviews = getInterviewsForWorker();
-  const upcomingInterview = workerInterviews.find(
-    (i) => i.status !== 'COMPLETED' && i.status !== 'CANCELLED' && i.status !== 'DECLINED'
-  );
-  const unreadMsgCount = getUnreadMessagesCount('worker');
 
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState<'recommended' | 'nearby' | 'part-time' | 'full-time'>('recommended');
-
-  const workerName = savedProfile?.personalDetails.fullName || 'Sanjay';
-  const targetRole = savedProfile?.fullTimeProfessionalDetails?.preferredRole || 'Software Developer';
-  const targetSkills = savedProfile?.fullTimeProfessionalDetails?.skills || [];
 
   const allJobs = [...publishedFullTimeJobs, ...publishedPartTimeJobs];
 
@@ -76,56 +59,6 @@ export const FullTimeHomePage: React.FC = () => {
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto pb-6">
           <div className="p-4 sm:p-5 space-y-5">
-            {/* Registered Worker Profile Header */}
-            <div className="flex items-center justify-between p-3 rounded-xl bg-[#F7FAF8] border border-[#E1EAE5]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full bg-[#008C52] text-white flex items-center justify-center font-bold text-xs">
-                  {workerName.slice(0, 2).toUpperCase()}
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-[#17231D]">
-                    Welcome back, {workerName}!
-                  </h4>
-                  <p className="text-[11px] text-[#718078] flex items-center gap-1">
-                    <span>{targetRole}</span>
-                    {targetSkills.length > 0 && (
-                      <span className="text-[#008C52] font-semibold">• {targetSkills.slice(0, 2).join(', ')}</span>
-                    )}
-                  </p>
-                </div>
-              </div>
-
-              <button
-                onClick={() => navigate('/worker/register/review')}
-                className="text-[11px] font-bold text-[#008C52] bg-[#E7F6EE] px-2.5 py-1 rounded-lg hover:bg-[#D1EFE0] transition flex items-center gap-1"
-              >
-                <Edit3 className="w-3 h-3" /> Profile
-              </button>
-            </div>
-
-            {/* Upcoming Interview Alert Banner */}
-            {upcomingInterview && (
-              <div className="p-3 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-teal-700 shrink-0" />
-                  <div>
-                    <span className="font-bold text-teal-950 block">
-                      Interview Scheduled: {upcomingInterview.scheduledDate} at {upcomingInterview.startTime}
-                    </span>
-                    <p className="text-[11px] text-teal-800">
-                      {upcomingInterview.businessName} • {upcomingInterview.jobTitle}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => navigate('/worker/interviews')}
-                  className="text-xs font-bold text-teal-800 hover:underline shrink-0"
-                >
-                  View Details →
-                </button>
-              </div>
-            )}
-
             {/* Search Input Bar */}
             <div className="relative">
               <Search className="w-4 h-4 text-[#718078] absolute left-3.5 top-1/2 -translate-y-1/2" />

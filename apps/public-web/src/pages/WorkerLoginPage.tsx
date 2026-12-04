@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, ShieldCheck, Sparkles, Store } from 'lucide-react';
+import { ChevronLeft, ShieldCheck, Sparkles, CheckCircle2 } from 'lucide-react';
 import { ResponsiveContainer } from '../components/common/ResponsiveContainer';
 import { AppLogo } from '../components/common/AppLogo';
 import { PhoneInput } from '../components/common/PhoneInput';
@@ -15,7 +15,7 @@ export const WorkerLoginPage: React.FC = () => {
   const { showToast } = useApp();
 
   const [phone, setPhone] = useState('9876543210');
-  const [step, setStep] = useState<'phone' | 'otp'>('phone');
+  const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleSendOTP = (e: React.FormEvent) => {
@@ -27,29 +27,33 @@ export const WorkerLoginPage: React.FC = () => {
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
-      setStep('otp');
-      showToast('OTP sent! Use demo code: 123456');
-    }, 600);
+      setOtpSent(true);
+      showToast('OTP sent! Use demo code: 1234');
+    }, 400);
   };
 
   const handleVerifyOTP = (code: string) => {
-    if (code === '123456') {
+    if (phone.length < 10) {
+      showToast('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    if (code === '1234') {
       loginAsWorker(phone, 'Sanjay');
       showToast('Login successful! Welcome back, Sanjay 🎉');
       navigate('/worker/select-job-type');
     } else {
-      showToast('Invalid OTP. Please enter 123456 for demo.');
+      showToast('Invalid OTP. Please enter 1234 for demo.');
     }
   };
 
   return (
-    <ResponsiveContainer maxWidth="max-w-xl">
-      <div className="flex-1 flex flex-col justify-center py-6 sm:py-10 px-4 sm:px-6">
-        <div className="bg-white rounded-3xl border border-[#E1EAE5] shadow-sm p-6 sm:p-8 max-w-lg mx-auto w-full transition-all">
+    <ResponsiveContainer>
+      <div className="flex-1 flex flex-col justify-between bg-white p-5 sm:p-8 md:p-10 w-full transition-all">
+        <div>
           {/* Top Back & Header */}
           <div className="flex items-center justify-between pb-6 border-b border-[#F1FAF5]">
             <button
-              onClick={() => (step === 'otp' ? setStep('phone') : navigate('/select-role'))}
+              onClick={() => navigate('/select-role')}
               className="w-10 h-10 rounded-full border border-[#E1EAE5] flex items-center justify-center text-[#17231D] hover:bg-[#F7FAF8] transition"
               title="Back"
             >
@@ -59,105 +63,63 @@ export const WorkerLoginPage: React.FC = () => {
             <div className="w-10" />
           </div>
 
-          {step === 'phone' ? (
-            <div className="space-y-6 mt-6">
-              <div className="text-center space-y-1">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#008C52] bg-[#E7F6EE] px-3 py-1 rounded-full inline-block">
-                  Worker Account
-                </span>
-                <h1 className="text-2xl font-black text-[#17231D] tracking-tight">
-                  Find Your Next Opportunity
-                </h1>
-                <p className="text-xs sm:text-sm text-[#718078] max-w-sm mx-auto">
-                  Login to discover verified jobs matching your skills and preferences.
-                </p>
+          <div className="space-y-5 mt-6">
+            <div className="text-center space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#008C52] bg-[#E7F6EE] px-3 py-1 rounded-full inline-block">
+                Worker Account
+              </span>
+              <h1 className="text-2xl font-black text-[#17231D] tracking-tight">
+                Find Your Next Opportunity
+              </h1>
+              <p className="text-xs sm:text-sm text-[#718078] max-w-sm mx-auto">
+                Login to discover verified jobs matching your skills and preferences.
+              </p>
+            </div>
+
+            {/* Mobile Number + Send OTP Button Below */}
+            <form onSubmit={handleSendOTP} className="space-y-3">
+              <PhoneInput
+                value={phone}
+                onChange={(val) => setPhone(val)}
+                label="Mobile Number"
+              />
+
+              <div className="p-2.5 rounded-xl bg-[#F1FAF5] border border-[#13A66A]/20 flex items-center gap-2 text-xs text-[#006B40]">
+                <Sparkles className="w-4 h-4 text-[#008C52] shrink-0" />
+                <span>Demo mode active: Tap Send OTP and use code <strong>1234</strong></span>
               </div>
 
-              {/* Form */}
-              <form onSubmit={handleSendOTP} className="space-y-4">
-                <PhoneInput
-                  value={phone}
-                  onChange={(val) => setPhone(val)}
-                  label="Mobile Number"
-                />
-
-                {/* Demo Helper Banner */}
-                <div className="p-3 rounded-xl bg-[#F1FAF5] border border-[#13A66A]/20 flex items-center gap-2.5 text-xs text-[#006B40]">
-                  <Sparkles className="w-4 h-4 text-[#008C52] shrink-0" />
-                  <span>Demo mode active: Tap Send OTP and use code <strong>123456</strong></span>
-                </div>
-
+              {!otpSent ? (
                 <PrimaryButton type="submit" fullWidth isLoading={loading} withArrow>
                   Send OTP
                 </PrimaryButton>
-              </form>
-
-              {/* Social Login Divider */}
-              <div className="relative my-4 text-center">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-[#E1EAE5]" />
+              ) : (
+                <div className="w-full py-2.5 px-4 rounded-xl bg-[#E7F6EE] border border-[#008C52]/30 text-[#006B40] text-xs font-bold flex items-center justify-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#008C52]" />
+                  <span>OTP Sent</span>
                 </div>
-                <span className="relative bg-white px-3 text-[11px] uppercase tracking-wider text-[#718078] font-bold">
-                  OR
-                </span>
+              )}
+            </form>
+
+            {/* 4-Digit OTP Box Opens Only After Send OTP Click */}
+            {otpSent && (
+              <div className="pt-4 border-t border-[#E1EAE5] animate-fadeIn">
+                <OTPInput
+                  inline
+                  length={4}
+                  phoneNumber={`+91 ${phone}`}
+                  onVerify={handleVerifyOTP}
+                />
               </div>
-
-              {/* Google Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  loginAsWorker('9876543210', 'Sanjay Kumar');
-                  showToast('Logged in with Google! Welcome Sanjay');
-                  navigate('/worker/select-job-type');
-                }}
-                className="w-full h-12 rounded-xl border border-[#E1EAE5] bg-white hover:bg-[#F7FAF8] flex items-center justify-center gap-2.5 text-xs font-bold text-[#17231D] transition shadow-xs"
-              >
-                <svg className="w-4 h-4" viewBox="0 0 24 24">
-                  <path
-                    fill="#4285F4"
-                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                  />
-                </svg>
-                Continue with Google
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-4 mt-6">
-              <OTPInput
-                phoneNumber={`+91 ${phone}`}
-                onVerify={handleVerifyOTP}
-                onChangeNumber={() => setStep('phone')}
-              />
-            </div>
-          )}
-
-          {/* Bottom Links */}
-          <div className="mt-8 pt-6 border-t border-[#E1EAE5]/60 text-center space-y-2">
-            <p className="text-xs text-[#718078]">
-              Are you an employer?{' '}
-              <button
-                onClick={() => navigate('/login/owner')}
-                className="font-bold text-[#008C52] hover:underline inline-flex items-center gap-1"
-              >
-                <Store className="w-3.5 h-3.5" /> Login as Owner
-              </button>
-            </p>
-            <p className="text-[11px] text-[#718078] flex items-center justify-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#008C52]" /> Zero application fees guaranteed for workers.
-            </p>
+            )}
           </div>
+        </div>
+
+        {/* Bottom Notice */}
+        <div className="mt-6 pt-5 border-t border-[#E1EAE5]/60 text-center">
+          <p className="text-[11px] text-[#718078] flex items-center justify-center gap-1">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#008C52]" /> Zero application fees guaranteed for workers.
+          </p>
         </div>
       </div>
     </ResponsiveContainer>

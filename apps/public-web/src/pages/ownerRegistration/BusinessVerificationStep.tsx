@@ -5,6 +5,7 @@ import { ResponsiveContainer } from '../../components/common/ResponsiveContainer
 import { DevicePreviewToggle } from '../../components/common/DevicePreviewToggle';
 import { OwnerStepHeader } from '../../components/registration/OwnerStepHeader';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
+import { StickyBottomBar } from '../../components/common/StickyBottomBar';
 import { DocumentUpload } from '../../components/registration/DocumentUpload';
 import { useOwnerRegistration } from '../../context/OwnerRegistrationContext';
 import { useApp } from '../../context/AppContext';
@@ -49,8 +50,8 @@ export const BusinessVerificationStep: React.FC = () => {
     <>
       <DevicePreviewToggle />
       <ResponsiveContainer>
-        <div className="flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-y-auto">
-          <div>
+        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-x-hidden">
+          <div className="flex-1 flex flex-col">
             {/* Step 5 Header */}
             <OwnerStepHeader
               step={5}
@@ -67,7 +68,7 @@ export const BusinessVerificationStep: React.FC = () => {
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="flex-1 flex flex-col gap-4">
               {/* Document Upload Component */}
               <DocumentUpload
                 documents={documents}
@@ -99,11 +100,11 @@ export const BusinessVerificationStep: React.FC = () => {
 
               {error && <p className="text-xs text-[#DC4C4C] font-semibold">{error}</p>}
 
-              <div className="pt-2">
+              <StickyBottomBar>
                 <PrimaryButton type="submit" fullWidth withArrow>
                   Submit for Verification
                 </PrimaryButton>
-              </div>
+              </StickyBottomBar>
             </form>
           </div>
         </div>
