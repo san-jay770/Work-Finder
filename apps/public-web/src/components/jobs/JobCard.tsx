@@ -1,7 +1,8 @@
 import React from 'react';
-import { MapPin, Clock, Users, Heart, ShieldCheck, ChevronRight } from 'lucide-react';
+import { MapPin, Clock, Users, Heart, ShieldCheck, ChevronRight, Zap } from 'lucide-react';
 import { Job } from '../../types';
 import { useApp } from '../../context/AppContext';
+import { isUploadedImageUrl } from '../../services/companyProfileService';
 
 export interface JobCardProps {
   job: Job;
@@ -34,11 +35,19 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onPress, onViewDetails })
         <div className="flex items-start justify-between gap-2.5 mb-2.5">
           <div className="flex items-start gap-3">
             <div
-              className={`w-10 h-10 rounded-[10px] flex items-center justify-center font-bold text-white text-sm flex-shrink-0 ${
-                job.logoBg || 'bg-[#008C52]'
+              className={`w-10 h-10 rounded-[10px] flex items-center justify-center font-bold text-white text-sm flex-shrink-0 overflow-hidden ${
+                isUploadedImageUrl(job.businessLogo) ? 'bg-white border border-[#E1EAE5]' : job.logoBg || 'bg-[#008C52]'
               }`}
             >
-              {job.businessLogo || job.business.slice(0, 2).toUpperCase()}
+              {isUploadedImageUrl(job.businessLogo) ? (
+                <img
+                  src={job.businessLogo}
+                  alt={job.business}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                job.businessLogo || job.business.slice(0, 2).toUpperCase()
+              )}
             </div>
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
@@ -77,11 +86,12 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onPress, onViewDetails })
           <span className="text-base font-extrabold text-[#008C52]">{job.salary}</span>
           <span className="text-xs text-[#718078] font-semibold">{job.paymentFrequency}</span>
           {job.urgent && (
-            <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-              ⚡ Urgent Hiring
+            <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 inline-flex items-center gap-1">
+              <Zap className="w-3 h-3 shrink-0" aria-hidden="true" />
+              <span>Urgent Hiring</span>
             </span>
           )}
-          {applied && (
+          {applied && job.jobType !== 'Part-Time' && (
             <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#006B40] border border-emerald-200">
               ✓ Applied
             </span>

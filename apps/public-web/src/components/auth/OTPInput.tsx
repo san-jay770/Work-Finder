@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ShieldCheck, RefreshCw, Edit2 } from 'lucide-react';
+import { ShieldCheck, RefreshCw, Edit2, CheckCircle2, Loader2, Zap } from 'lucide-react';
 import { PrimaryButton } from '../common/PrimaryButton';
 
 export interface OTPInputProps {
@@ -8,7 +8,11 @@ export interface OTPInputProps {
   onVerify: (otp: string) => void;
   onChangePhone?: () => void;
   onChangeNumber?: () => void;
+  onResend?: () => void;
   loading?: boolean;
+  verifying?: boolean;
+  verified?: boolean;
+  errorMessage?: string;
   inline?: boolean;
   length?: number;
 }
@@ -19,7 +23,11 @@ export const OTPInput: React.FC<OTPInputProps> = ({
   onVerify,
   onChangePhone,
   onChangeNumber,
+  onResend,
   loading = false,
+  verifying = false,
+  verified = false,
+  errorMessage = '',
   inline = false,
   length = 4,
 }) => {
@@ -32,10 +40,20 @@ export const OTPInput: React.FC<OTPInputProps> = ({
   const [timer, setTimer] = useState(30);
   const [canResend, setCanResend] = useState(false);
   const [error, setError] = useState('');
+  const [shakeKey, setShakeKey] = useState(0);
   const inputsRef = useRef<Array<HTMLInputElement | null>>([]);
 
+  const isVerifying = loading || verifying;
+  const activeError = error || errorMessage;
+
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    if (errorMessage) {
+      setShakeKey((k) => k + 1);
+    }
+  }, [errorMessage]);
+
+  useEffect(() => {
+    let interval: ReturnType<typeof setInterval>;
     if (timer > 0) {
       interval = setInterval(() => {
         setTimer((t) => t - 1);
@@ -47,6 +65,7 @@ export const OTPInput: React.FC<OTPInputProps> = ({
   }, [timer]);
 
   const handleChange = (val: string, index: number) => {
+    if (isVerifying || verified) return;
     const clean = val.replace(/[^0-9]/g, '');
     const newDigits = [...digits];
     newDigits[index] = clean ? clean[clean.length - 1] : '';
@@ -65,6 +84,7 @@ export const OTPInput: React.FC<OTPInputProps> = ({
   };
 
   const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    if (isVerifying || verified) return;
     const pasted = e.clipboardData.getData('text').replace(/[^0-9]/g, '').slice(0, length);
     if (!pasted) return;
     e.preventDefault();
@@ -76,18 +96,22 @@ export const OTPInput: React.FC<OTPInputProps> = ({
   };
 
   const handleResend = () => {
-    if (!canResend) return;
+    if (!canResend || isVerifying || verified) return;
     setCanResend(false);
     setTimer(30);
+    setError('');
     setDigits(Array.from({ length }, () => ''));
+    onResend?.();
     inputsRef.current[0]?.focus();
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isVerifying || verified) return;
     const fullOtp = digits.join('');
     if (fullOtp.length !== length) {
       setError(`Please enter the complete ${length}-digit code`);
+      setShakeKey((k) => k + 1);
       return;
     }
     onVerify(fullOtp);
@@ -128,33 +152,46 @@ export const OTPInput: React.FC<OTPInputProps> = ({
       )}
 
       {inline ? (
-        <div className="flex items-center justify-between mb-3">
-          <label className="text-xs font-semibold text-[#17231D]">
+        <div className="flex items-center justify-between gap-2 mb-3.5">
+          <label className="text-xs font-bold text-[#17231D]">
             Enter {length}-digit OTP
           </label>
           <button
             type="button"
-            onClick={() => setDigits(demoCode.split(''))}
-            className="text-[11px] font-semibold text-[#006B40] bg-[#E7F6EE] hover:bg-[#D1EFE0] px-2.5 py-0.5 rounded-md transition"
+            disabled={isVerifying || verified}
+            onClick={() => {
+              setDigits(demoCode.split(''));
+              setError('');
+            }}
+            className="text-[11px] font-bold text-[#006B40] bg-[#E7F6EE] hover:bg-[#D1EFE0] px-2.5 py-1 rounded-lg transition disabled:opacity-50"
           >
-            Demo: {demoCode}
+            Auto-fill: {demoCode}
           </button>
         </div>
       ) : (
-        /* Demo notice pill */
         <div className="mb-5 p-2 bg-emerald-50 border border-emerald-200 rounded-lg text-center">
           <button
             type="button"
-            onClick={() => setDigits(demoCode.split(''))}
-            className="text-xs font-semibold text-[#006B40] hover:underline"
+            disabled={isVerifying || verified}
+            onClick={() => {
+              setDigits(demoCode.split(''));
+              setError('');
+            }}
+            className="text-xs font-semibold text-[#006B40] hover:underline inline-flex items-center gap-1"
           >
-            ⚡ Demo Code: <span className="font-bold underline tracking-widest">{demoCode}</span>
+            <Zap className="w-3.5 h-3.5 text-[#008C52]" aria-hidden="true" />
+            <span>Demo Code: <span className="font-bold underline tracking-widest">{demoCode}</span></span>
           </button>
         </div>
       )}
 
-      {/* Compact Centered 4-Digit OTP Boxes */}
-      <div className="flex items-center justify-center gap-3 sm:gap-4 mb-2 w-full">
+      {/* Centered OTP Digit Boxes */}
+      <div
+        key={shakeKey}
+        className={`flex items-center justify-center gap-2.5 sm:gap-3.5 mb-2 w-full ${
+          shakeKey > 0 && activeError ? 'animate-shake' : ''
+        }`}
+      >
         {digits.map((digit, idx) => (
           <input
             key={idx}
@@ -162,47 +199,83 @@ export const OTPInput: React.FC<OTPInputProps> = ({
             type="text"
             inputMode="numeric"
             maxLength={1}
-            placeholder="-"
+            placeholder="•"
             value={digit}
+            disabled={isVerifying || verified}
             autoFocus={inline && idx === 0}
             onChange={(e) => handleChange(e.target.value, idx)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             onPaste={handlePaste}
-            style={{ width: '56px', height: '48px' }}
-            className={`shrink-0 text-center text-lg font-bold rounded-xl border outline-none transition-all placeholder:text-[#9CA3AF] ${
-              digit
-                ? 'border-[#008C52] bg-[#F1FAF5] text-[#17231D] shadow-xs'
-                : 'border-transparent bg-[#F3F4F6] text-[#17231D] hover:bg-[#EAECEF]'
-            } focus:border-[#008C52] focus:bg-white focus:ring-2 focus:ring-[#008C52]/20`}
+            className={`w-12 h-12 sm:w-14 sm:h-14 shrink-0 text-center text-lg sm:text-xl font-black rounded-2xl border-2 outline-none transition-all duration-150 tabular-nums placeholder:text-[#9CA3AF] ${
+              verified
+                ? 'border-[#008C52] bg-[#E7F6EE] text-[#006B40] scale-[1.03]'
+                : activeError
+                ? 'border-[#DC4C4C]/70 bg-[#FEF2F2] text-[#17231D]'
+                : digit
+                ? 'border-[#008C52] bg-[#F1FAF5] text-[#17231D] shadow-xs scale-[1.02]'
+                : 'border-[#E1EAE5] bg-[#F8FBF9] text-[#17231D] hover:border-[#13A66A]/60'
+            } focus:border-[#008C52] focus:bg-white focus:ring-4 focus:ring-[#008C52]/12 disabled:cursor-not-allowed`}
           />
         ))}
       </div>
 
-      {error && <p className="text-xs text-[#DC4C4C] text-center font-medium mt-1 mb-3">{error}</p>}
+      {activeError && (
+        <p className="text-xs text-[#DC4C4C] text-center font-semibold mt-1.5 mb-2 animate-fadeIn">
+          {activeError}
+        </p>
+      )}
+
+      {/* Verification Status Banner */}
+      {isVerifying && (
+        <div className="my-3 p-3 rounded-2xl bg-[#F1FAF5] border border-[#13A66A]/25 flex items-center justify-center gap-2.5 text-xs font-bold text-[#006B40] animate-fadeIn">
+          <Loader2 className="w-4 h-4 text-[#008C52] animate-spin shrink-0" />
+          <span>Verifying your code securely...</span>
+        </div>
+      )}
+
+      {verified && (
+        <div className="my-3 p-3.5 rounded-2xl bg-[#E7F6EE] border border-[#008C52]/40 flex items-center justify-center gap-2.5 text-xs font-extrabold text-[#006B40] shadow-xs animate-slideDownFade">
+          <div className="w-6 h-6 rounded-full bg-[#008C52] text-white flex items-center justify-center animate-popIn shrink-0">
+            <CheckCircle2 className="w-4 h-4" />
+          </div>
+          <span>OTP Verified! Signing you in...</span>
+        </div>
+      )}
 
       {/* Resend OTP */}
-      <div className="text-center my-4">
-        {canResend ? (
-          <button
-            type="button"
-            onClick={handleResend}
-            className="text-xs font-semibold text-[#008C52] hover:underline inline-flex items-center gap-1"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Resend OTP</span>
-          </button>
-        ) : (
-          <span className="text-xs text-[#718078]">
-            Resend OTP in <strong className="text-[#17231D]">{timer}s</strong>
-          </span>
-        )}
-      </div>
+      {!verified && (
+        <div className="text-center my-3.5">
+          {canResend ? (
+            <button
+              type="button"
+              disabled={isVerifying}
+              onClick={handleResend}
+              className="text-xs font-bold text-[#008C52] hover:underline inline-flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Resend OTP</span>
+            </button>
+          ) : (
+            <span className="text-xs text-[#718078]">
+              Resend OTP in <strong className="text-[#17231D] tabular-nums">{timer}s</strong>
+            </span>
+          )}
+        </div>
+      )}
 
       <PrimaryButton
         type="submit"
-        title="Verify & Continue"
-        loading={loading}
-        showArrow
+        title={
+          verified
+            ? 'Verified'
+            : isVerifying
+            ? 'Verifying...'
+            : 'Verify & Continue'
+        }
+        loading={isVerifying}
+        disabled={verified}
+        showArrow={!verified && !isVerifying}
+        className={verified ? '!bg-[#159A5B]' : ''}
       />
     </form>
   );

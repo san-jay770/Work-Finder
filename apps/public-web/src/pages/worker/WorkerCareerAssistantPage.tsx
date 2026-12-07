@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   ChevronRight,
   BookOpen,
+  Lightbulb,
 } from 'lucide-react';
 import { ResponsiveContainer } from '../../components/common/ResponsiveContainer';
 import { TopHeader } from '../../components/navigation/TopHeader';
@@ -351,8 +352,9 @@ export const WorkerCareerAssistantPage: React.FC = () => {
                         <p className="text-[#17231D] text-xs leading-relaxed">
                           {selectedQuestion.suggestedAnswerStructure}
                         </p>
-                        <span className="text-[11px] text-[#718078] block pt-1">
-                          💡 Coach Tip: {selectedQuestion.tips}
+                        <span className="text-[11px] text-[#718078] flex items-start gap-1.5 pt-1">
+                          <Lightbulb className="w-3.5 h-3.5 text-[#008C52] shrink-0 mt-0.5" aria-hidden="true" />
+                          <span>Coach Tip: {selectedQuestion.tips}</span>
                         </span>
                       </div>
 

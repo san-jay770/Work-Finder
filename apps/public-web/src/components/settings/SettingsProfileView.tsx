@@ -17,9 +17,13 @@ import {
   LogOut,
   Check,
   X,
+  Edit2,
+  Smartphone,
 } from 'lucide-react';
 import { ResponsiveContainer } from '../common/ResponsiveContainer';
 import { BottomNavigation } from '../navigation/BottomNavigation';
+import { PhoneInput } from '../common/PhoneInput';
+import { PrimaryButton } from '../common/PrimaryButton';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import { useRegistration } from '../../context/RegistrationContext';
@@ -40,14 +44,25 @@ interface SettingsProfileViewProps {
 
 export const SettingsProfileView: React.FC<SettingsProfileViewProps> = ({ role }) => {
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user, logout, updatePhoneNumber } = useAuth();
   const { showToast, language, setLanguage } = useApp();
-  const { personalDetails } = useRegistration();
-  const { ownerPersonalDetails, businessDetails } = useOwnerRegistration();
+  const { personalDetails, updatePersonalDetails } = useRegistration();
+  const { ownerPersonalDetails, businessDetails, updateOwnerPersonalDetails } = useOwnerRegistration();
+
+  const currentPhone = (
+    (role === 'owner' ? ownerPersonalDetails.phone : personalDetails.phone) ||
+    user?.phone ||
+    '9876543210'
+  )
+    .replace(/\D/g, '')
+    .slice(-10);
 
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [showThemeModal, setShowThemeModal] = useState(false);
   const [selectedTheme, setSelectedTheme] = useState<'Light' | 'System'>('Light');
+  const [showPhoneModal, setShowPhoneModal] = useState(false);
+  const [phoneDraft, setPhoneDraft] = useState(currentPhone);
+  const [phoneError, setPhoneError] = useState('');
   const [showSecurityModal, setShowSecurityModal] = useState(false);
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
@@ -61,8 +76,31 @@ export const SettingsProfileView: React.FC<SettingsProfileViewProps> = ({ role }
 
   const displaySubtitle =
     role === 'owner'
-      ? ownerPersonalDetails.email || businessDetails.businessEmail || `+91 ${user?.phone || '9876543210'}`
-      : personalDetails.email || `+91 ${user?.phone || '9876543210'}`;
+      ? ownerPersonalDetails.email || businessDetails.businessEmail || `+91 ${currentPhone}`
+      : personalDetails.email || `+91 ${currentPhone}`;
+
+  const openPhoneEditor = () => {
+    setPhoneDraft(currentPhone);
+    setPhoneError('');
+    setShowPhoneModal(true);
+  };
+
+  const handleSavePhone = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (phoneDraft.length !== 10) {
+      setPhoneError('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    setPhoneError('');
+    updatePhoneNumber(phoneDraft);
+    if (role === 'owner') {
+      updateOwnerPersonalDetails({ phone: phoneDraft });
+    } else {
+      updatePersonalDetails({ phone: phoneDraft });
+    }
+    setShowPhoneModal(false);
+    showToast(`Mobile number updated to +91 ${phoneDraft}`);
+  };
 
   const profilePhoto =
     role === 'owner' ? ownerPersonalDetails.profilePhoto : personalDetails.profilePhoto;
@@ -88,22 +126,40 @@ export const SettingsProfileView: React.FC<SettingsProfileViewProps> = ({ role }
   return (
     <ResponsiveContainer>
       <div className="flex-1 flex flex-col bg-[#F5F6F7] min-h-screen">
-        {/* Centered Header */}
-        <header className="sticky top-0 z-20 bg-[#F5F6F7]/95 backdrop-blur-sm px-5 pt-4 pb-3">
-          <h1 className="text-base font-bold text-[#17231D] text-center">Profile</h1>
+        {/* Crisp Header */}
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E1EAE5] px-4 sm:px-6 py-3.5 shadow-[0_2px_10px_rgba(20,50,35,0.04)]">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#E7F6EE] text-[#008C52] flex items-center justify-center shrink-0 border border-[#13A66A]/20">
+                <UserCircle2 className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-base sm:text-lg font-black text-[#17231D] tracking-tight truncate">
+                  Profile
+                </h1>
+                <p className="text-[11px] sm:text-xs text-[#718078] truncate">
+                  {role === 'owner' ? 'Employer Account & Preferences' : 'Worker Account & Preferences'}
+                </p>
+              </div>
+            </div>
+
+            <span className="text-[11px] font-extrabold text-[#006B40] bg-[#E7F6EE] px-3 py-1 rounded-full border border-[#13A66A]/20 shrink-0">
+              {role === 'owner' ? 'Employer' : 'Worker'}
+            </span>
+          </div>
         </header>
 
         {/* Scrollable Content */}
-        <div className="flex-1 px-4 sm:px-5 pb-6 space-y-5">
+        <div className="flex-1 p-4 sm:p-6 pb-8 space-y-5">
           {/* Top Profile Summary Card */}
           <button
             type="button"
             onClick={() =>
-              navigate(role === 'owner' ? '/owner/register/review' : '/worker/register/review')
+              navigate(role === 'owner' ? '/owner/register/review' : '/worker/register/personal')
             }
-            className="w-full bg-white rounded-2xl p-4 shadow-[0_1px_4px_rgba(0,0,0,0.04)] flex items-center gap-4 text-left hover:bg-[#FCFDFD] transition"
+            className="w-full bg-white rounded-2xl p-4 sm:p-5 border border-[#E1EAE5] shadow-[0_2px_8px_rgba(20,50,35,0.04)] flex items-center gap-4 text-left hover:border-[#008C52]/50 hover:bg-[#FCFDFD] transition group"
           >
-            <div className="w-16 h-16 rounded-full overflow-hidden shrink-0 bg-[#008C52] text-white flex items-center justify-center font-bold text-lg border border-[#E1EAE5]">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden shrink-0 bg-[#008C52] text-white flex items-center justify-center font-bold text-lg border-2 border-[#E7F6EE] shadow-xs">
               {profilePhoto ? (
                 <img
                   src={profilePhoto}
@@ -115,81 +171,106 @@ export const SettingsProfileView: React.FC<SettingsProfileViewProps> = ({ role }
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-base font-bold text-[#17231D] truncate">{displayName}</div>
-              <div className="text-xs text-[#718078] truncate mt-0.5">{displaySubtitle}</div>
+              <div className="text-base sm:text-lg font-black text-[#17231D] truncate">
+                {displayName}
+              </div>
+              <div className="text-xs sm:text-sm text-[#718078] truncate mt-0.5">
+                {displaySubtitle}
+              </div>
             </div>
+            <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#F1FAF5] group-hover:bg-[#E7F6EE] text-[#006B40] text-xs font-bold shrink-0 transition">
+              <Edit2 className="w-3.5 h-3.5" />
+              <span className="hidden xs:inline">Edit</span>
+            </span>
           </button>
 
-          {/* Section 1: Account */}
-          <div>
-            <h2 className="text-xs font-medium text-[#718078] px-1 mb-2">Account</h2>
-            <div className="bg-white rounded-2xl divide-y divide-[#F1F3F2] shadow-[0_1px_4px_rgba(0,0,0,0.04)] overflow-hidden">
-              <SettingsRow
-                icon={<UserCircle2 className="w-[18px] h-[18px] text-[#17231D]" />}
-                label="Manage Profile"
-                onClick={() =>
-                  navigate(role === 'owner' ? '/owner/register/personal' : '/worker/register/personal')
-                }
-              />
-              <SettingsRow
-                icon={<Lock className="w-[18px] h-[18px] text-[#17231D]" />}
-                label="Password & Security"
-                onClick={() => setShowSecurityModal(true)}
-              />
-              <SettingsRow
-                icon={<Bell className="w-[18px] h-[18px] text-[#17231D]" />}
-                label="Notifications"
-                onClick={() => navigate('/notifications')}
-              />
-              <SettingsRow
-                icon={<Languages className="w-[18px] h-[18px] text-[#17231D]" />}
-                label="Language"
-                rightText={currentLangObj.native}
-                onClick={() => setShowLanguageModal(true)}
-              />
+          {/* Responsive Settings Sections */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+            {/* Section 1: Account */}
+            <div>
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#718078] px-1 mb-2">
+                Account
+              </h2>
+              <div className="bg-white rounded-2xl border border-[#E1EAE5] divide-y divide-[#F1F3F2] shadow-[0_2px_8px_rgba(20,50,35,0.04)] overflow-hidden">
+                <SettingsRow
+                  icon={<UserCircle2 className="w-[18px] h-[18px] text-[#17231D]" />}
+                  label="Manage Profile"
+                  onClick={() =>
+                    navigate(role === 'owner' ? '/owner/register/personal' : '/worker/register/personal')
+                  }
+                />
+                <SettingsRow
+                  icon={<Smartphone className="w-[18px] h-[18px] text-[#008C52]" />}
+                  label="Mobile Number"
+                  rightText={`+91 ${currentPhone}`}
+                  onClick={openPhoneEditor}
+                />
+                <SettingsRow
+                  icon={<Lock className="w-[18px] h-[18px] text-[#17231D]" />}
+                  label="Password & Security"
+                  onClick={() => setShowSecurityModal(true)}
+                />
+                <SettingsRow
+                  icon={<Bell className="w-[18px] h-[18px] text-[#17231D]" />}
+                  label="Notifications"
+                  onClick={() => navigate('/notifications')}
+                />
+                <SettingsRow
+                  icon={<Languages className="w-[18px] h-[18px] text-[#17231D]" />}
+                  label="Language"
+                  rightText={currentLangObj.native}
+                  onClick={() => setShowLanguageModal(true)}
+                />
+              </div>
             </div>
-          </div>
 
-          {/* Section 2: Preferences */}
-          <div>
-            <h2 className="text-xs font-medium text-[#718078] px-1 mb-2">Preferences</h2>
-            <div className="bg-white rounded-2xl divide-y divide-[#F1F3F2] shadow-[0_1px_4px_rgba(0,0,0,0.04)] overflow-hidden">
-              <SettingsRow
-                icon={<List className="w-[18px] h-[18px] text-[#17231D]" />}
-                label="About Us"
-                onClick={() => setShowAboutModal(true)}
-              />
-              <SettingsRow
-                icon={<Contrast className="w-[18px] h-[18px] text-[#17231D]" />}
-                label="Theme"
-                rightText={selectedTheme}
-                onClick={() => setShowThemeModal(true)}
-              />
-              <SettingsRow
-                icon={<Calendar className="w-[18px] h-[18px] text-[#17231D]" />}
-                label="Appointments"
-                onClick={() =>
-                  navigate(role === 'owner' ? '/owner/interviews' : '/worker/interviews')
-                }
-              />
-            </div>
-          </div>
+            <div className="space-y-5">
+              {/* Section 2: Preferences */}
+              <div>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#718078] px-1 mb-2">
+                  Preferences
+                </h2>
+                <div className="bg-white rounded-2xl border border-[#E1EAE5] divide-y divide-[#F1F3F2] shadow-[0_2px_8px_rgba(20,50,35,0.04)] overflow-hidden">
+                  <SettingsRow
+                    icon={<List className="w-[18px] h-[18px] text-[#17231D]" />}
+                    label="About Us"
+                    onClick={() => setShowAboutModal(true)}
+                  />
+                  <SettingsRow
+                    icon={<Contrast className="w-[18px] h-[18px] text-[#17231D]" />}
+                    label="Theme"
+                    rightText={selectedTheme}
+                    onClick={() => setShowThemeModal(true)}
+                  />
+                  <SettingsRow
+                    icon={<Calendar className="w-[18px] h-[18px] text-[#17231D]" />}
+                    label="Appointments"
+                    onClick={() =>
+                      navigate(role === 'owner' ? '/owner/interviews' : '/worker/interviews')
+                    }
+                  />
+                </div>
+              </div>
 
-          {/* Section 3: Support */}
-          <div>
-            <h2 className="text-xs font-medium text-[#718078] px-1 mb-2">Support</h2>
-            <div className="bg-white rounded-2xl divide-y divide-[#F1F3F2] shadow-[0_1px_4px_rgba(0,0,0,0.04)] overflow-hidden">
-              <SettingsRow
-                icon={<HelpCircle className="w-[18px] h-[18px] text-[#17231D]" />}
-                label="Help Center"
-                onClick={() => setShowHelpModal(true)}
-              />
-              <SettingsRow
-                icon={<LogOut className="w-[18px] h-[18px] text-[#DC2626]" />}
-                label="Log Out"
-                labelClassName="text-[#DC2626]"
-                onClick={handleLogout}
-              />
+              {/* Section 3: Support */}
+              <div>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#718078] px-1 mb-2">
+                  Support
+                </h2>
+                <div className="bg-white rounded-2xl border border-[#E1EAE5] divide-y divide-[#F1F3F2] shadow-[0_2px_8px_rgba(20,50,35,0.04)] overflow-hidden">
+                  <SettingsRow
+                    icon={<HelpCircle className="w-[18px] h-[18px] text-[#17231D]" />}
+                    label="Help Center"
+                    onClick={() => setShowHelpModal(true)}
+                  />
+                  <SettingsRow
+                    icon={<LogOut className="w-[18px] h-[18px] text-[#DC2626]" />}
+                    label="Log Out"
+                    labelClassName="text-[#DC2626]"
+                    onClick={handleLogout}
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -253,13 +334,58 @@ export const SettingsProfileView: React.FC<SettingsProfileViewProps> = ({ role }
         </ModalContainer>
       )}
 
+      {/* Update Mobile Number Modal */}
+      {showPhoneModal && (
+        <ModalContainer
+          title={role === 'owner' ? 'Business Mobile Number' : 'Worker Account Mobile Number'}
+          onClose={() => setShowPhoneModal(false)}
+        >
+          <form onSubmit={handleSavePhone} className="space-y-4">
+            <PhoneInput
+              label="Mobile Number"
+              value={phoneDraft}
+              onChange={(val) => {
+                setPhoneDraft(val);
+                if (phoneError) setPhoneError('');
+              }}
+              error={phoneError}
+              helperText="Enter your 10-digit mobile number for alerts and account login."
+            />
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowPhoneModal(false)}
+                className="h-12 rounded-xl border border-[#E1EAE5] text-xs font-bold text-[#718078] hover:bg-[#F7FAF8] transition"
+              >
+                Cancel
+              </button>
+              <PrimaryButton type="submit" fullWidth>
+                Save Number
+              </PrimaryButton>
+            </div>
+          </form>
+        </ModalContainer>
+      )}
+
       {/* Password & Security Modal */}
       {showSecurityModal && (
         <ModalContainer title="Password & Security" onClose={() => setShowSecurityModal(false)}>
           <div className="space-y-3 text-xs">
-            <div className="p-3.5 rounded-xl bg-[#F7FAF8] border border-[#E1EAE5]">
-              <div className="text-[#718078]">Verified Mobile Number</div>
-              <div className="font-bold text-[#17231D] mt-0.5">+91 {user?.phone || '9876543210'}</div>
+            <div className="p-3.5 rounded-xl bg-[#F7FAF8] border border-[#E1EAE5] flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-[#718078]">Verified Mobile Number</div>
+                <div className="font-bold text-[#17231D] mt-0.5 tabular-nums">+91 {currentPhone}</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSecurityModal(false);
+                  openPhoneEditor();
+                }}
+                className="px-3 py-1.5 rounded-lg bg-[#E7F6EE] text-[#006B40] font-bold text-[11px] hover:bg-[#D1EFE0] transition shrink-0"
+              >
+                Edit
+              </button>
             </div>
             <button
               type="button"

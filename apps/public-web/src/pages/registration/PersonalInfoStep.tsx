@@ -9,11 +9,14 @@ import { PrimaryButton } from '../../components/common/PrimaryButton';
 import { StickyBottomBar } from '../../components/common/StickyBottomBar';
 import { TextInput } from '../../components/common/TextInput';
 import { useRegistration } from '../../context/RegistrationContext';
+import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
+import { PhoneInput } from '../../components/common/PhoneInput';
 
 export const PersonalInfoStep: React.FC = () => {
   const navigate = useNavigate();
   const { personalDetails, updatePersonalDetails, isMinor } = useRegistration();
+  const { user, updatePhoneNumber } = useAuth();
   const { showToast } = useApp();
 
   const existingParts = (personalDetails.fullName || '').trim().split(/\s+/);
@@ -25,6 +28,9 @@ export const PersonalInfoStep: React.FC = () => {
   const [firstName, setFirstName] = useState(defaultFirst);
   const [lastName, setLastName] = useState(defaultLast);
   const [email, setEmail] = useState(personalDetails.email || '');
+  const [phone, setPhone] = useState(
+    (personalDetails.phone || user?.phone || '9876543210').replace(/\D/g, '').slice(-10)
+  );
   const [dob, setDob] = useState(personalDetails.dateOfBirth || '2004-06-15');
   const [photo, setPhoto] = useState(personalDetails.profilePhoto || '');
   const [gender, setGender] = useState<string>(personalDetails.gender || '');
@@ -47,6 +53,10 @@ export const PersonalInfoStep: React.FC = () => {
 
     if (!lastName.trim()) {
       errs.lastName = 'Last name is required';
+    }
+
+    if (phone.length !== 10) {
+      errs.phone = 'Please enter a valid 10-digit mobile number';
     }
 
     if (!email.trim()) {
@@ -94,11 +104,13 @@ export const PersonalInfoStep: React.FC = () => {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       fullName: combinedFullName,
+      phone,
       email: email.trim(),
       dateOfBirth: dob,
       profilePhoto: photo,
       gender: gender as any,
     });
+    updatePhoneNumber(phone);
 
     showToast('Personal details saved! Step 1 complete.');
     navigate('/worker/register/education');
@@ -108,8 +120,8 @@ export const PersonalInfoStep: React.FC = () => {
     <>
       <DevicePreviewToggle />
       <ResponsiveContainer>
-        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-x-hidden">
-          <div className="flex-1 flex flex-col">
+        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-4 sm:p-8 bg-white overflow-x-hidden">
+          <div className="w-full max-w-2xl mx-auto flex-1 flex flex-col">
             {/* Step 1 Header */}
             <RegistrationStepHeader
               step={1}
@@ -130,8 +142,8 @@ export const PersonalInfoStep: React.FC = () => {
                 error={errors.photo}
               />
 
-              {/* First Name & Last Name (Stacked Vertically) */}
-              <div className="space-y-4">
+              {/* First Name & Last Name */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <TextInput
                   label="First Name *"
                   placeholder="Enter first name"
@@ -156,24 +168,17 @@ export const PersonalInfoStep: React.FC = () => {
                 />
               </div>
 
-              {/* Verified Mobile Number (Read-only, no Change button) */}
-              <div>
-                <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
-                  Mobile Number (Verified)
-                </label>
-                <div className="h-12 px-3.5 rounded-xl border border-[#E1EAE5] bg-[#F7FAF8] flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-[#008C52]" />
-                    <span className="text-xs font-bold text-[#17231D]">
-                      +91 {personalDetails.phone || '9876543210'}
-                    </span>
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#008C52] bg-[#E7F6EE] px-2 py-0.5 rounded-full border border-[#13A66A]/20">
-                    <ShieldCheck className="w-3 h-3 text-[#008C52]" />
-                    Verified
-                  </span>
-                </div>
-              </div>
+              {/* Worker Account Mobile Number */}
+              <PhoneInput
+                label="Mobile Number *"
+                value={phone}
+                onChange={(val) => {
+                  setPhone(val);
+                  if (errors.phone) setErrors({ ...errors, phone: '' });
+                }}
+                error={errors.phone}
+                helperText="Used for verified employer contact & account login"
+              />
 
               {/* Email Address * (Compulsory) */}
               <TextInput

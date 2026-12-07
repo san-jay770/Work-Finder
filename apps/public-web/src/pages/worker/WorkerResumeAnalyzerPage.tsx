@@ -332,8 +332,8 @@ export const WorkerResumeAnalyzerPage: React.FC = () => {
                     Advisory index based on completeness, formatting, and role relevance.
                   </p>
                 </div>
-                <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-2xl border border-white/20">
-                  📄
+                <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center border border-white/20 shrink-0">
+                  <FileText className="w-7 h-7 text-white" aria-hidden="true" />
                 </div>
               </div>
 

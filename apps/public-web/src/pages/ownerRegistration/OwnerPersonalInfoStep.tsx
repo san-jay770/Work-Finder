@@ -70,8 +70,8 @@ export const OwnerPersonalInfoStep: React.FC = () => {
     <>
       <DevicePreviewToggle />
       <ResponsiveContainer>
-        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-x-hidden">
-          <div className="flex-1 flex flex-col">
+        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-4 sm:p-8 bg-white overflow-x-hidden">
+          <div className="w-full max-w-2xl mx-auto flex-1 flex flex-col">
             {/* Step 1 Header */}
             <OwnerStepHeader
               step={1}

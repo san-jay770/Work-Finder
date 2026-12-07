@@ -18,6 +18,7 @@ import {
   Store,
   User,
   Filter,
+  Lock,
 } from 'lucide-react';
 import { ResponsiveContainer } from '../../components/common/ResponsiveContainer';
 import { TopHeader } from '../../components/navigation/TopHeader';
@@ -346,8 +347,9 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ role: propRole }) =>
             {/* Messages Scroll Area */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {/* Security Banner */}
-              <div className="p-2.5 rounded-xl bg-white border border-[#E1EAE5] text-center text-[11px] text-[#718078] max-w-md mx-auto">
-                🔒 Safe hiring conversation. Mobile numbers are protected. Only discuss job requirements, timings and walk-in logistics.
+              <div className="p-2.5 rounded-xl bg-white border border-[#E1EAE5] text-center text-[11px] text-[#718078] max-w-md mx-auto flex items-center justify-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-[#008C52] shrink-0" aria-hidden="true" />
+                <span>Safe hiring conversation. Mobile numbers are protected. Only discuss job requirements, timings and walk-in logistics.</span>
               </div>
 
               {messages.map((msg) => {

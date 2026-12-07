@@ -12,6 +12,7 @@ import {
 } from '../types';
 import { useAuth } from './AuthContext';
 import { useApp } from './AppContext';
+import { saveBusinessToRegistry } from '../services/companyProfileService';
 
 interface OwnerRegistrationContextType {
   currentStep: number;
@@ -239,23 +240,73 @@ export const OwnerRegistrationProvider: React.FC<{ children: React.ReactNode }> 
     DRAFT_KEY,
   ]);
 
+  // Ensure savedBusinessProfile is indexed in the shared registry on mount/change
+  useEffect(() => {
+    if (savedBusinessProfile) {
+      saveBusinessToRegistry(savedBusinessProfile);
+    }
+  }, [savedBusinessProfile]);
+
+  const syncSavedProfilePatch = (patch: Partial<BusinessProfile>) => {
+    setSavedBusinessProfile((prev) => {
+      if (!prev) return prev;
+      const next: BusinessProfile = {
+        ...prev,
+        ...patch,
+        updatedAt: new Date().toISOString(),
+      };
+      try {
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+        saveBusinessToRegistry(next);
+      } catch (e) {
+        console.error('Failed to sync saved business profile', e);
+      }
+      return next;
+    });
+  };
+
   const updateOwnerPersonalDetails = (details: Partial<OwnerPersonalDetails>) => {
-    setOwnerPersonalDetails((prev) => ({ ...prev, ...details }));
+    setOwnerPersonalDetails((prev) => {
+      const merged = { ...prev, ...details } as OwnerPersonalDetails;
+      syncSavedProfilePatch({ ownerPersonalDetails: merged });
+      return merged;
+    });
   };
 
   const updateBusinessDetails = (details: Partial<OwnerRegistrationContextType['businessDetails']>) => {
-    setBusinessDetails((prev) => ({
-      ...prev,
-      ...details,
-      specificDetails: {
-        ...prev.specificDetails,
-        ...details.specificDetails,
-      },
-    }));
+    setBusinessDetails((prev) => {
+      const merged = {
+        ...prev,
+        ...details,
+        specificDetails: {
+          ...prev.specificDetails,
+          ...details.specificDetails,
+        },
+      };
+      syncSavedProfilePatch({
+        businessName: merged.businessName,
+        legalBusinessName: merged.legalBusinessName,
+        businessCategory: merged.businessCategory,
+        businessDescription: merged.businessDescription,
+        businessPhone: merged.businessPhone,
+        businessEmail: merged.businessEmail,
+        website: merged.website,
+        socialMediaLink: merged.socialMediaLink,
+        logo: merged.logo,
+        employeeCount: merged.employeeCount,
+        establishedYear: merged.establishedYear,
+        specificDetails: merged.specificDetails,
+      });
+      return merged;
+    });
   };
 
   const updateLocation = (loc: Partial<BusinessLocation>) => {
-    setLocation((prev) => ({ ...prev, ...loc }));
+    setLocation((prev) => {
+      const merged = { ...prev, ...loc } as BusinessLocation;
+      syncSavedProfilePatch({ location: merged });
+      return merged;
+    });
   };
 
   const addBranch = (branch: Omit<BusinessBranch, 'id'>) => {
@@ -344,7 +395,7 @@ export const OwnerRegistrationProvider: React.FC<{ children: React.ReactNode }> 
 
   const createBusinessProfile = (): BusinessProfile => {
     const newProfile: BusinessProfile = {
-      id: `biz-${Date.now()}`,
+      id: savedBusinessProfile?.id || `biz-${Date.now()}`,
       userId,
       ownerPersonalDetails: ownerPersonalDetails as OwnerPersonalDetails,
       businessType,
@@ -369,6 +420,7 @@ export const OwnerRegistrationProvider: React.FC<{ children: React.ReactNode }> 
 
     try {
       localStorage.setItem(PROFILE_KEY, JSON.stringify(newProfile));
+      saveBusinessToRegistry(newProfile);
       setSavedBusinessProfile(newProfile);
       // Sync into AuthContext so owner home immediately displays business name and verification badge
       loginAsOwner(newProfile.ownerPersonalDetails.phone, newProfile.businessName);

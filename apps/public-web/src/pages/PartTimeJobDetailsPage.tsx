@@ -22,24 +22,30 @@ export const PartTimeJobDetailsPage: React.FC = () => {
     <>
       <DevicePreviewToggle />
       <ResponsiveContainer>
-        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-6 sm:p-8 bg-white overflow-x-hidden">
-          <div>
-            {/* Top Back Button */}
-            <div className="pt-2 pb-4">
+        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-4 sm:p-8 bg-white overflow-x-hidden">
+          <div className="w-full max-w-2xl mx-auto">
+            {/* Top Back & Title Header */}
+            <div className="flex items-center justify-between pt-1 pb-4 mb-5 border-b border-[#F1FAF5]">
               <button
+                type="button"
                 onClick={() => navigate('/worker/select-job-type')}
-                className="w-10 h-10 rounded-full border border-[#E1EAE5] flex items-center justify-center text-[#17231D] hover:bg-[#F7FAF8] transition"
+                className="w-10 h-10 rounded-full border border-[#E1EAE5] flex items-center justify-center text-[#17231D] hover:bg-[#F7FAF8] transition shrink-0"
+                aria-label="Go back"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
+              <span className="text-xs font-bold text-[#006B40] bg-[#E7F6EE] px-3 py-1 rounded-full">
+                Part-Time Setup
+              </span>
+              <div className="w-10 shrink-0" />
             </div>
 
-            {/* Screen Titles matching Image Screen 5 */}
-            <div className="space-y-1 mb-6">
+            {/* Screen Titles */}
+            <div className="space-y-1.5 mb-6">
               <h1 className="text-xl sm:text-2xl font-black text-[#17231D] tracking-tight">
                 Part Time Job Details
               </h1>
-              <p className="text-xs text-[#718078]">
+              <p className="text-xs sm:text-sm text-[#718078]">
                 Tell us about your current education and availability to find part-time jobs.
               </p>
             </div>
@@ -127,7 +133,7 @@ export const PartTimeJobDetailsPage: React.FC = () => {
           </div>
 
           {/* Bottom Button */}
-          <StickyBottomBar>
+          <StickyBottomBar className="max-w-2xl mx-auto">
             <PrimaryButton fullWidth withArrow onClick={handleContinue}>
               Continue
             </PrimaryButton>

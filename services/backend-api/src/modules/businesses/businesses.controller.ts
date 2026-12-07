@@ -13,12 +13,37 @@ const businessSchema = z.object({
   businessType: z.string(),
   businessCategory: z.string(),
   description: z.string().optional(),
+  logoStorageKey: z.string().optional(),
   phone: z.string().min(10),
-  email: z.string().email().optional(),
-  website: z.string().url().optional(),
+  email: z.string().email().optional().or(z.literal('')),
+  website: z
+    .string()
+    .url()
+    .refine((val) => /^https?:\/\//i.test(val), 'Website must start with http:// or https://')
+    .optional()
+    .or(z.literal('')),
   employeeCount: z.string().default('1-10'),
   locations: z.array(z.any()).optional(),
 });
+
+// GET /businesses - List public businesses with active vacancy counts
+businessesRouter.get(
+  '/',
+  async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const businesses = await Repository.getAllBusinesses();
+      const enriched = await Promise.all(
+        businesses.map(async (biz) => ({
+          ...biz,
+          activeVacancies: await Repository.getActiveVacanciesForBusiness(biz.id),
+        }))
+      );
+      res.status(200).json(enriched);
+    } catch (err) {
+      next(err);
+    }
+  }
+);
 
 // GET /businesses/me
 businessesRouter.get(
@@ -31,7 +56,8 @@ businessesRouter.get(
       if (!business) {
         return res.status(404).json({ statusCode: 404, message: 'Business not found for user' });
       }
-      res.status(200).json(business);
+      const activeVacancies = await Repository.getActiveVacanciesForBusiness(business.id);
+      res.status(200).json({ ...business, activeVacancies });
     } catch (err) {
       next(err);
     }
@@ -63,11 +89,12 @@ businessesRouter.get(
   '/:id',
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const business = await Repository.getBusinessById(req.params.id);
+      const business = await Repository.getBusinessById(String(req.params.id));
       if (!business) {
         return res.status(404).json({ statusCode: 404, message: 'Business not found' });
       }
-      res.status(200).json(business);
+      const activeVacancies = await Repository.getActiveVacanciesForBusiness(business.id);
+      res.status(200).json({ ...business, activeVacancies });
     } catch (err) {
       next(err);
     }
@@ -81,7 +108,7 @@ businessesRouter.post(
   requireRole('OWNER'),
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const business = await Repository.getBusinessById(req.params.id);
+      const business = await Repository.getBusinessById(String(req.params.id));
       if (!business || business.ownerUserId !== req.user!.id) {
         return res.status(403).json({ statusCode: 403, message: 'Unauthorized business management' });
       }

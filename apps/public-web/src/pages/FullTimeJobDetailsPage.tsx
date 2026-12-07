@@ -201,7 +201,7 @@ export const FullTimeJobDetailsPage: React.FC = () => {
                 <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
                   Work Preference
                 </label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {WORK_PREFERENCES.map((pref) => {
                     const isSelected = workPreference === pref;
                     return (

@@ -19,6 +19,7 @@ import {
   Calendar,
   CheckCircle2,
   Filter,
+  Lightbulb,
 } from 'lucide-react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { useAdmin } from '../../context/AdminContext';
@@ -279,8 +280,9 @@ export const AdminOverviewPage: React.FC = () => {
                     </button>
                   </div>
 
-                  <p className="text-[11px] text-amber-900 leading-relaxed bg-white/70 p-2 rounded-lg border border-amber-200/50">
-                    ⚠️ {mod.riskSignals[0]}
+                  <p className="text-[11px] text-amber-900 leading-relaxed bg-white/70 p-2 rounded-lg border border-amber-200/50 flex items-start gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{mod.riskSignals[0]}</span>
                   </p>
                 </div>
               ))}
@@ -409,8 +411,11 @@ export const AdminOverviewPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#F7FAF8] border border-[#E1EAE5] text-[11px] text-[#718078] leading-relaxed">
-              💡 Part-time shift adoption in tier-2/3 towns (Rasipuram, Namakkal, Tiruchengode) accounts for majority of rapid daily hirings.
+            <div className="p-3 rounded-xl bg-[#F7FAF8] border border-[#E1EAE5] text-[11px] text-[#718078] leading-relaxed flex items-start gap-2">
+              <Lightbulb className="w-4 h-4 text-[#008C52] shrink-0 mt-0.5" aria-hidden="true" />
+              <span>
+                Part-time shift adoption in tier-2/3 towns (Rasipuram, Namakkal, Tiruchengode) accounts for majority of rapid daily hirings.
+              </span>
             </div>
           </div>
         </div>

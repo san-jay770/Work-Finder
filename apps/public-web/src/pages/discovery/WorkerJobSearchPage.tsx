@@ -9,9 +9,15 @@ import {
   Briefcase,
   TrendingUp,
   ArrowUpDown,
-  Sparkles,
-  AlertCircle,
   Navigation,
+  Zap,
+  Building2,
+  Sprout,
+  Laptop,
+  Moon,
+  Coffee,
+  ShoppingCart,
+  Code2,
 } from 'lucide-react';
 import { ResponsiveContainer } from '../../components/common/ResponsiveContainer';
 import { BottomNavigation } from '../../components/navigation/BottomNavigation';
@@ -23,15 +29,15 @@ import { filterAndRankJobs } from '../../services/jobDiscoveryService';
 import { EmploymentType } from '../../types';
 
 const SUGGESTED_CATEGORIES = [
-  { label: '⚡ Part-Time Jobs', type: 'Part-Time' },
-  { label: '🏢 Full-Time Jobs', type: 'Full-Time' },
-  { label: '📍 Nearby Jobs', nearby: true },
-  { label: '🌱 Fresher Jobs', query: 'Fresher' },
-  { label: '💻 Remote Jobs', mode: 'Remote' },
-  { label: '🌙 Evening Jobs', query: 'Evening' },
-  { label: '☕ Tea Stall & Cafe', category: 'Tea Stall' },
-  { label: '🛒 Supermarket', category: 'Supermarket' },
-  { label: '👨‍💻 IT & Software', category: 'IT and Software' },
+  { label: 'Part-Time Jobs', icon: Zap, type: 'Part-Time' },
+  { label: 'Full-Time Jobs', icon: Building2, type: 'Full-Time' },
+  { label: 'Nearby Jobs', icon: MapPin, nearby: true },
+  { label: 'Fresher Jobs', icon: Sprout, query: 'Fresher' },
+  { label: 'Remote Jobs', icon: Laptop, mode: 'Remote' },
+  { label: 'Evening Jobs', icon: Moon, query: 'Evening' },
+  { label: 'Tea Stall & Cafe', icon: Coffee, category: 'Tea Stall' },
+  { label: 'Supermarket', icon: ShoppingCart, category: 'Supermarket' },
+  { label: 'IT & Software', icon: Code2, category: 'IT and Software' },
 ];
 
 export const WorkerJobSearchPage: React.FC = () => {
@@ -99,15 +105,20 @@ export const WorkerJobSearchPage: React.FC = () => {
     <ResponsiveContainer>
       <div className="flex-1 flex flex-col bg-[#F7FAF8]">
         {/* Sticky Search Header */}
-        <div className="sticky top-0 z-30 bg-white border-b border-[#E1EAE5] px-4 pt-3 pb-2.5 shadow-xs space-y-2.5">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-base font-black text-[#17231D] tracking-tight">
-                Find Your Next Job
-              </h1>
-              <p className="text-[11px] text-[#718078]">
-                Search verified local & corporate vacancies
-              </p>
+        <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E1EAE5] px-4 sm:px-5 pt-3 pb-2.5 shadow-[0_2px_10px_rgba(20,50,35,0.04)] space-y-2.5">
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#E7F6EE] text-[#008C52] flex items-center justify-center shrink-0 border border-[#13A66A]/20">
+                <Briefcase className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-base sm:text-lg font-black text-[#17231D] tracking-tight truncate">
+                  Find Your Next Job
+                </h1>
+                <p className="text-[11px] sm:text-xs text-[#718078] truncate">
+                  Search verified local & corporate vacancies
+                </p>
+              </div>
             </div>
 
             {/* Location selector pill */}
@@ -176,17 +187,24 @@ export const WorkerJobSearchPage: React.FC = () => {
           </form>
 
           {/* Suggested Quick Filter Pills */}
-          <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-            {SUGGESTED_CATEGORIES.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => handleQuickPick(item)}
-                className="px-2.5 py-1 rounded-lg bg-[#F7FAF8] hover:bg-[#E7F6EE] border border-[#E1EAE5] hover:border-[#13A66A]/30 text-[11px] font-semibold text-[#17231D] whitespace-nowrap transition"
-              >
-                {item.label}
-              </button>
-            ))}
+          <div
+            data-no-swipe="true"
+            className="flex gap-1.5 overflow-x-auto no-scrollbar touch-pan-x pb-0.5"
+          >
+            {SUGGESTED_CATEGORIES.map((item) => {
+              const IconComp = item.icon;
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => handleQuickPick(item)}
+                  className="px-2.5 py-1 rounded-lg bg-[#F7FAF8] hover:bg-[#E7F6EE] border border-[#E1EAE5] hover:border-[#13A66A]/30 text-[11px] font-semibold text-[#17231D] whitespace-nowrap transition inline-flex items-center gap-1.5"
+                >
+                  <IconComp className="w-3.5 h-3.5 text-[#008C52] shrink-0" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -257,9 +275,9 @@ export const WorkerJobSearchPage: React.FC = () => {
         )}
 
         {/* Results List */}
-        <div className="flex-1 p-4 pb-24 space-y-3 overflow-y-auto">
+        <div className="flex-1 p-4 sm:p-6 pb-8 overflow-y-auto">
           {searchResults.length === 0 ? (
-            <div className="p-8 text-center bg-white rounded-3xl border border-[#E1EAE5] space-y-3">
+            <div className="p-8 text-center bg-white rounded-3xl border border-[#E1EAE5] space-y-3 max-w-md mx-auto">
               <div className="w-12 h-12 rounded-2xl bg-[#F1FAF5] text-[#008C52] flex items-center justify-center mx-auto">
                 <Briefcase className="w-6 h-6" />
               </div>
@@ -279,13 +297,15 @@ export const WorkerJobSearchPage: React.FC = () => {
               </button>
             </div>
           ) : (
-            searchResults.map(({ job, distanceKm }) => (
-              <JobDiscoveryCard
-                key={job.id}
-                job={job}
-                distanceKm={distanceKm}
-              />
-            ))
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {searchResults.map(({ job, distanceKm }) => (
+                <JobDiscoveryCard
+                  key={job.id}
+                  job={job}
+                  distanceKm={distanceKm}
+                />
+              ))}
+            </div>
           )}
         </div>
 

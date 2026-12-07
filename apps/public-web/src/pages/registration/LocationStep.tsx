@@ -24,7 +24,7 @@ const FULL_TIME_CITIES = ['Coimbatore', 'Salem', 'Chennai', 'Bangalore', 'Namakk
 
 export const LocationStep: React.FC = () => {
   const navigate = useNavigate();
-  const { locationPreferences, updateLocationPreferences, jobType } = useRegistration();
+  const { locationPreferences, updateLocationPreferences, createWorkerProfile, jobType } = useRegistration();
   const { showToast } = useApp();
 
   const [selectionType, setSelectionType] = useState<any>(
@@ -120,16 +120,17 @@ export const LocationStep: React.FC = () => {
           : undefined,
     });
 
-    showToast('Location preferences saved! Step 4 complete.');
-    navigate('/worker/register/review');
+    createWorkerProfile();
+    showToast('Your JobNest profile was created successfully! 🎉');
+    navigate('/worker/profile-created');
   };
 
   return (
     <>
       <DevicePreviewToggle />
       <ResponsiveContainer>
-        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-x-hidden">
-          <div className="flex-1 flex flex-col">
+        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-4 sm:p-8 bg-white overflow-x-hidden">
+          <div className="w-full max-w-2xl mx-auto flex-1 flex flex-col">
             {/* Step 4 Header */}
             <RegistrationStepHeader
               step={4}
@@ -237,7 +238,7 @@ export const LocationStep: React.FC = () => {
                 <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
                   Maximum Daily Travel Distance
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {DISTANCE_OPTIONS.map((dist) => {
                     const isSelected = radius === dist;
                     return (
@@ -305,7 +306,7 @@ export const LocationStep: React.FC = () => {
                     <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
                       Primary Work Mode Preference
                     </label>
-                    <div className="grid grid-cols-4 gap-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {['On-site', 'Hybrid', 'Remote', 'Any'].map((m) => (
                         <button
                           type="button"
@@ -351,7 +352,7 @@ export const LocationStep: React.FC = () => {
 
               <StickyBottomBar>
                 <PrimaryButton type="submit" fullWidth withArrow>
-                  Continue to Review Profile
+                  Complete Profile
                 </PrimaryButton>
               </StickyBottomBar>
             </form>

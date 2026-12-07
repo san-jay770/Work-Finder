@@ -16,6 +16,8 @@ import {
   Briefcase,
   Share2,
   Sparkles,
+  Zap,
+  Building2,
 } from 'lucide-react';
 import { ResponsiveContainer } from '../../components/common/ResponsiveContainer';
 import { DevicePreviewToggle } from '../../components/common/DevicePreviewToggle';
@@ -103,8 +105,18 @@ export const JobPreviewPage: React.FC = () => {
             <ChevronLeft className="w-4 h-4" />
             <span>Back to Dashboard</span>
           </button>
-          <span className="text-[11px] font-bold text-[#008C52] bg-[#E7F6EE] px-2.5 py-0.5 rounded-full">
-            {job.postingMode === 'QUICK_HIRE' ? '⚡ Quick Hire' : '🏢 Advanced Hire'}
+          <span className="text-[11px] font-bold text-[#008C52] bg-[#E7F6EE] px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+            {job.postingMode === 'QUICK_HIRE' ? (
+              <>
+                <Zap className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>Quick Hire</span>
+              </>
+            ) : (
+              <>
+                <Building2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>Advanced Hire</span>
+              </>
+            )}
           </span>
         </div>
 

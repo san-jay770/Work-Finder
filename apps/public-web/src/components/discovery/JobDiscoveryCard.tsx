@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { JobPost } from '../../types';
 import { useJob } from '../../context/JobContext';
+import { isUploadedImageUrl } from '../../services/companyProfileService';
 
 interface JobDiscoveryCardProps {
   job: JobPost;
@@ -54,8 +55,16 @@ export const JobDiscoveryCard: React.FC<JobDiscoveryCardProps> = ({
         {/* Top Header: Business Logo, Name, Verified Badge, Urgent, Save */}
         <div className="flex items-start justify-between gap-2.5 mb-2.5">
           <div className="flex items-start gap-3">
-            <div className="w-11 h-11 rounded-xl bg-[#E7F6EE] text-[#008C52] font-black text-sm flex items-center justify-center flex-shrink-0 border border-[#13A66A]/20">
-              {job.businessLogo || job.businessName.slice(0, 2).toUpperCase()}
+            <div className="w-11 h-11 rounded-xl bg-[#E7F6EE] text-[#008C52] font-black text-sm flex items-center justify-center flex-shrink-0 border border-[#13A66A]/20 overflow-hidden">
+              {isUploadedImageUrl(job.businessLogo) ? (
+                <img
+                  src={job.businessLogo}
+                  alt={job.businessName}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                job.businessLogo || job.businessName.slice(0, 2).toUpperCase()
+              )}
             </div>
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">

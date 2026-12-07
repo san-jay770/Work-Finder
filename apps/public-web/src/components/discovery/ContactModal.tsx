@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   MessageSquare,
   Phone,
@@ -33,6 +33,12 @@ export const ContactModal: React.FC<ContactModalProps> = ({
   );
   const [chatSent, setChatSent] = useState(false);
   const [callInitiated, setCallInitiated] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setActiveTab(initialMode);
+    }
+  }, [isOpen, initialMode]);
 
   if (!isOpen) return null;
 

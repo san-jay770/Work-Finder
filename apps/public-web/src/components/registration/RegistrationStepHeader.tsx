@@ -3,7 +3,7 @@ import { Sparkles } from 'lucide-react';
 import { useRegistration } from '../../context/RegistrationContext';
 
 interface RegistrationStepHeaderProps {
-  step: number; // 1 to 5
+  step: number; // 1 to 4
   totalSteps?: number;
   title: string;
   description: string;
@@ -13,7 +13,7 @@ interface RegistrationStepHeaderProps {
 
 export const RegistrationStepHeader: React.FC<RegistrationStepHeaderProps> = ({
   step,
-  totalSteps = 5,
+  totalSteps = 4,
   title,
   description,
 }) => {
@@ -21,14 +21,17 @@ export const RegistrationStepHeader: React.FC<RegistrationStepHeaderProps> = ({
 
   return (
     <div className="pt-2 pb-5 border-b border-[#E1EAE5]/60 mb-5">
-      {/* Centered Registration Heading */}
-      <div className="flex justify-center mb-3">
-        <h2 className="text-base sm:text-lg font-extrabold text-[#006B40] bg-[#E7F6EE] px-4 py-1.5 rounded-full border border-[#13A66A]/20 text-center">
+      {/* Centered Registration Heading & Step Badge */}
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 className="text-xs sm:text-sm font-extrabold text-[#006B40] bg-[#E7F6EE] px-3.5 py-1.5 rounded-full border border-[#13A66A]/20">
           {jobType === 'PART_TIME' ? 'Part-Time Registration' : 'Full-Time Registration'}
         </h2>
+        <span className="text-xs font-bold text-[#718078]">
+          Step <strong className="text-[#17231D]">{step}</strong> of {totalSteps}
+        </span>
       </div>
 
-      {/* Progress Bar (5 Steps) */}
+      {/* Progress Bar (4 Steps) */}
       <div className="flex items-center gap-1.5 mb-4">
         {Array.from({ length: totalSteps }).map((_, idx) => {
           const stepNumber = idx + 1;

@@ -27,7 +27,6 @@ import { EducationStep } from './pages/registration/EducationStep';
 import { PartTimePreferencesStep } from './pages/registration/PartTimePreferencesStep';
 import { FullTimeProfessionalStep } from './pages/registration/FullTimeProfessionalStep';
 import { LocationStep } from './pages/registration/LocationStep';
-import { ReviewProfileStep } from './pages/registration/ReviewProfileStep';
 import { ProfileCreatedSuccessPage } from './pages/registration/ProfileCreatedSuccessPage';
 
 // Phase 3: Complete Owner Registration and Business Verification Screens
@@ -58,6 +57,7 @@ import { WorkerJobApplyPage } from './pages/discovery/WorkerJobApplyPage';
 import { WorkerApplicationSuccessPage } from './pages/discovery/WorkerApplicationSuccessPage';
 import { WorkerSavedJobsPage } from './pages/discovery/WorkerSavedJobsPage';
 import { WorkerAppliedJobsPage } from './pages/discovery/WorkerAppliedJobsPage';
+import { CompanyDetailsPage } from './pages/discovery/CompanyDetailsPage';
 
 // Phase 6: Complete Hiring Management, Applicant Tracking, Interview Scheduling, Chat and Notifications
 import { NotificationProvider } from './context/NotificationContext';
@@ -88,6 +88,7 @@ import { AccountDeletionPage } from './pages/legal/AccountDeletionPage';
 import { WorkerSettingsPage } from './pages/worker/WorkerSettingsPage';
 import { OwnerSettingsPage } from './pages/owner/OwnerSettingsPage';
 import { AutoTranslateBridge } from './components/common/AutoTranslateBridge';
+import { GestureNavigationLayer } from './components/navigation/GestureNavigationLayer';
 
 export default function App() {
   return (
@@ -104,6 +105,7 @@ export default function App() {
                         <HiringProvider>
                             <AIProviderComponent>
                               <AutoTranslateBridge />
+                              <GestureNavigationLayer />
                               <Toast />
                               <Routes>
                               {/* Root redirects to Splash */}
@@ -131,7 +133,6 @@ export default function App() {
                               <Route path="/worker/register/part-time-preferences" element={<PartTimePreferencesStep />} />
                               <Route path="/worker/register/full-time-professional" element={<FullTimeProfessionalStep />} />
                               <Route path="/worker/register/location" element={<LocationStep />} />
-                              <Route path="/worker/register/review" element={<ReviewProfileStep />} />
                               <Route path="/worker/profile-created" element={<ProfileCreatedSuccessPage />} />
 
                               {/* PHASE 3: Complete Owner Registration and Business Verification (Steps 1-6) */}
@@ -162,6 +163,7 @@ export default function App() {
 
                               {/* Job Details Page */}
                               <Route path="/job/:id" element={<JobDetailsPage />} />
+                              <Route path="/company/:companyId" element={<CompanyDetailsPage />} />
 
                               {/* PHASE 5: Complete Worker Job Discovery, Nearby Map, Search, Filters and Application System */}
                               <Route path="/worker/search" element={<WorkerJobSearchPage />} />

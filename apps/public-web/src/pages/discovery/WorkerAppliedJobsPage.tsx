@@ -107,18 +107,21 @@ export const WorkerAppliedJobsPage: React.FC = () => {
     <ResponsiveContainer>
       <div className="flex-1 flex flex-col bg-[#F7FAF8]">
         {/* Sticky Header */}
-        <div className="sticky top-0 z-30 bg-white border-b border-[#E1EAE5] px-4 py-3 flex items-center justify-between shadow-xs">
-          <div className="flex items-center gap-2">
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E1EAE5] px-4 sm:px-5 py-3 flex items-center justify-between gap-2.5 shadow-[0_2px_10px_rgba(20,50,35,0.04)]">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="w-9 h-9 rounded-full border border-[#E1EAE5] flex items-center justify-center text-[#17231D] hover:bg-[#F7FAF8]"
+              className="w-9 h-9 rounded-full border border-[#E1EAE5] flex items-center justify-center text-[#17231D] hover:bg-[#F7FAF8] shrink-0"
+              aria-label="Go back"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
-            <div>
-              <h1 className="text-base font-black text-[#17231D]">Applied Jobs</h1>
-              <p className="text-[11px] text-[#718078]">
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-black text-[#17231D] tracking-tight truncate">
+                Applied Jobs
+              </h1>
+              <p className="text-[11px] sm:text-xs text-[#718078] truncate">
                 {applications.length} submitted application{applications.length === 1 ? '' : 's'}
               </p>
             </div>
@@ -127,14 +130,17 @@ export const WorkerAppliedJobsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/worker/search')}
-            className="text-xs font-bold text-[#008C52] hover:underline"
+            className="px-3 py-1.5 rounded-xl bg-[#E7F6EE] hover:bg-[#D1EFE0] text-xs font-bold text-[#006B40] transition shrink-0"
           >
             Find More
           </button>
-        </div>
+        </header>
 
         {/* 9 Status Filter Tabs */}
-        <div className="px-4 py-2.5 bg-white border-b border-[#E1EAE5] flex gap-1.5 overflow-x-auto no-scrollbar text-xs font-semibold">
+        <div
+          data-no-swipe="true"
+          className="px-4 sm:px-5 py-2.5 bg-white border-b border-[#E1EAE5] flex gap-1.5 overflow-x-auto no-scrollbar touch-pan-x text-xs font-semibold"
+        >
           {[
             { id: 'ALL', label: `All (${applications.length})` },
             { id: 'APPLIED', label: `Applied (${applications.filter((a) => a.status === 'APPLIED').length})` },
@@ -165,9 +171,9 @@ export const WorkerAppliedJobsPage: React.FC = () => {
         </div>
 
         {/* Applications List */}
-        <div className="flex-1 p-4 pb-24 space-y-3 overflow-y-auto">
+        <div className="flex-1 p-4 sm:p-6 pb-8 overflow-y-auto">
           {filteredApps.length === 0 ? (
-            <div className="p-8 text-center bg-white rounded-3xl border border-[#E1EAE5] space-y-3">
+            <div className="p-8 text-center bg-white rounded-3xl border border-[#E1EAE5] space-y-3 max-w-md mx-auto">
               <div className="w-12 h-12 rounded-2xl bg-[#F1FAF5] text-[#008C52] flex items-center justify-center mx-auto">
                 <FileCheck className="w-6 h-6" />
               </div>
@@ -185,66 +191,68 @@ export const WorkerAppliedJobsPage: React.FC = () => {
               </button>
             </div>
           ) : (
-            filteredApps.map((app) => {
-              const statusCfg = STATUS_CONFIG[app.status] || STATUS_CONFIG.APPLIED;
-              return (
-                <div
-                  key={app.id}
-                  onClick={() => setSelectedApp(app)}
-                  className="bg-white rounded-2xl p-4 border border-[#E1EAE5] shadow-xs cursor-pointer hover:border-[#008C52] transition space-y-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="text-[10px] text-[#718078] font-bold uppercase">
-                        {app.employmentType}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {filteredApps.map((app) => {
+                const statusCfg = STATUS_CONFIG[app.status] || STATUS_CONFIG.APPLIED;
+                return (
+                  <div
+                    key={app.id}
+                    onClick={() => setSelectedApp(app)}
+                    className="bg-white rounded-2xl p-4 border border-[#E1EAE5] shadow-xs cursor-pointer hover:border-[#008C52] transition space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="text-[10px] text-[#718078] font-bold uppercase">
+                          {app.employmentType}
+                        </span>
+                        <h2 className="text-sm font-black text-[#17231D] leading-snug">
+                          {app.jobTitle}
+                        </h2>
+                        <p className="text-xs text-[#718078] font-semibold mt-0.5">
+                          {app.businessName}
+                        </p>
+                      </div>
+
+                      <span
+                        className={`text-[11px] font-black px-2.5 py-0.5 rounded-full border shrink-0 ${statusCfg.bg} ${statusCfg.text} ${statusCfg.border}`}
+                      >
+                        {statusCfg.label}
                       </span>
-                      <h2 className="text-sm font-black text-[#17231D] leading-snug">
-                        {app.jobTitle}
-                      </h2>
-                      <p className="text-xs text-[#718078] font-semibold mt-0.5">
-                        {app.businessName}
-                      </p>
                     </div>
 
-                    <span
-                      className={`text-[11px] font-black px-2.5 py-0.5 rounded-full border ${statusCfg.bg} ${statusCfg.text} ${statusCfg.border}`}
-                    >
-                      {statusCfg.label}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E1EAE5] text-xs text-[#718078]">
-                    <div>
-                      <span>Wage: </span>
-                      <strong className="text-[#17231D]">{app.salary}</strong>
+                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E1EAE5] text-xs text-[#718078]">
+                      <div>
+                        <span>Wage: </span>
+                        <strong className="text-[#17231D]">{app.salary}</strong>
+                      </div>
+                      <div>
+                        <span>Applied: </span>
+                        <strong className="text-[#17231D]">
+                          {new Date(app.appliedAt).toLocaleDateString()}
+                        </strong>
+                      </div>
                     </div>
-                    <div>
-                      <span>Applied: </span>
-                      <strong className="text-[#17231D]">
-                        {new Date(app.appliedAt).toLocaleDateString()}
-                      </strong>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-[#E1EAE5]/60 text-xs">
+                      <span className="text-[11px] text-[#008C52] font-bold">
+                        Tap to view status history →
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          startChatWithEmployer(app.jobId);
+                        }}
+                        className="px-2.5 py-1 bg-[#E7F6EE] text-[#006B40] rounded-lg font-bold text-[11px] hover:bg-[#D1EFE0] transition flex items-center gap-1"
+                      >
+                        <MessageSquare className="w-3 h-3" />
+                        <span>Chat</span>
+                      </button>
                     </div>
                   </div>
-
-                  <div className="flex items-center justify-between pt-2 border-t border-[#E1EAE5]/60 text-xs">
-                    <span className="text-[11px] text-[#008C52] font-bold">
-                      Tap to view status history →
-                    </span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        startChatWithEmployer(app.jobId);
-                      }}
-                      className="px-2.5 py-1 bg-[#E7F6EE] text-[#006B40] rounded-lg font-bold text-[11px] hover:bg-[#D1EFE0] transition flex items-center gap-1"
-                    >
-                      <MessageSquare className="w-3 h-3" />
-                      <span>Chat</span>
-                    </button>
-                  </div>
-                </div>
-              );
-            })
+                );
+              })}
+            </div>
           )}
         </div>
 

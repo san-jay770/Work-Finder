@@ -7,6 +7,7 @@ interface AuthContextType {
   loginAsWorker: (phone: string, name?: string, jobType?: WorkerJobType) => void;
   loginAsOwner: (phone: string, businessName?: string) => void;
   updateWorkerJobType: (jobType: WorkerJobType) => void;
+  updatePhoneNumber: (phone: string) => void;
   logout: () => void;
   switchRole: (role: UserRole) => void;
 }
@@ -82,6 +83,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
+  const updatePhoneNumber = (phone: string) => {
+    setUser((prev) => (prev ? { ...prev, phone } : prev));
+  };
+
   const logout = () => {
     setUser(null);
   };
@@ -102,6 +107,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loginAsWorker,
         loginAsOwner,
         updateWorkerJobType,
+        updatePhoneNumber,
         logout,
         switchRole,
       }}

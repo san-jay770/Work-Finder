@@ -90,11 +90,12 @@ export const OwnerHomePage: React.FC = () => {
         <TopHeader
           showLocation={false}
           showRoleBadge
+          subtitle="Employer Dashboard"
         />
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto pb-6">
-          <div className="p-4 sm:p-5 space-y-4">
+          <div className="p-4 sm:p-6 space-y-5">
             {/* Employer Profile Header matching Screen 8 */}
             <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-[#E1EAE5]">
               <div className="w-12 h-12 rounded-xl bg-[#008C52] text-white flex items-center justify-center font-black text-base shadow-sm">
@@ -117,20 +118,31 @@ export const OwnerHomePage: React.FC = () => {
                 <p className="text-[11px] text-[#718078]">Owner: {ownerName}</p>
               </div>
 
-              <div className="flex flex-col items-end gap-1.5">
+              <div className="flex flex-col items-end gap-1.5 shrink-0">
                 <button
                   onClick={() => navigate('/owner/jobs/create')}
                   className="px-3 py-1.5 rounded-xl bg-[#E7F6EE] text-[#006B40] text-xs font-bold hover:bg-[#D1EFE0] transition flex items-center gap-1"
                 >
                   <PlusCircle className="w-3.5 h-3.5" />
-                  <span>+ Post</span>
+                  <span>Post</span>
                 </button>
-                <button
-                  onClick={() => navigate('/owner/register/review')}
-                  className="text-[11px] font-semibold text-[#008C52] hover:underline flex items-center gap-0.5"
-                >
-                  <Edit3 className="w-3 h-3" /> Profile
-                </button>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate(`/company/${savedBusinessProfile?.id || 'owner-current'}`)
+                    }
+                    className="text-[11px] font-semibold text-[#17231D] hover:text-[#008C52] hover:underline"
+                  >
+                    Company Page
+                  </button>
+                  <button
+                    onClick={() => navigate('/owner/register/review')}
+                    className="text-[11px] font-semibold text-[#008C52] hover:underline flex items-center gap-0.5"
+                  >
+                    <Edit3 className="w-3 h-3" /> Profile
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -219,7 +231,7 @@ export const OwnerHomePage: React.FC = () => {
               </div>
 
               {/* Applicant rows */}
-              <div className="space-y-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {displayApplicants.map((applicant) => (
                   <CandidateCard
                     key={applicant.id}
@@ -244,11 +256,11 @@ export const OwnerHomePage: React.FC = () => {
                 </button>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {OWNER_POSTED_JOBS.map((job) => (
                   <div
                     key={job.id}
-                    className="p-3.5 rounded-xl border border-[#E1EAE5] bg-white flex items-center justify-between"
+                    className="p-3.5 rounded-xl border border-[#E1EAE5] bg-white flex items-center justify-between gap-3"
                   >
                     <div>
                       <div className="flex items-center gap-2">
@@ -261,8 +273,14 @@ export const OwnerHomePage: React.FC = () => {
                         {job.salary} • {job.vacancies} vacancies • {job.location}
                       </p>
                       <div className="flex items-center gap-3 text-[11px] text-[#718078] mt-1">
-                        <span>👀 {job.views} views</span>
-                        <span>👥 {job.applicants} applicants</span>
+                        <span className="inline-flex items-center gap-1">
+                          <Eye className="w-3 h-3 text-[#008C52]" aria-hidden="true" />
+                          <span>{job.views} views</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Users className="w-3 h-3 text-[#008C52]" aria-hidden="true" />
+                          <span>{job.applicants} applicants</span>
+                        </span>
                       </div>
                     </div>
 

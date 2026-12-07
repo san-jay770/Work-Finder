@@ -147,7 +147,10 @@ export const NotificationsPage: React.FC = () => {
           </div>
 
           {/* Category Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          <div
+            data-no-swipe="true"
+            className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none touch-pan-x"
+          >
             {tabs.map((tab) => {
               const isSelected = activeTab === tab.id;
               return (

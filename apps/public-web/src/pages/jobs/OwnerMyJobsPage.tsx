@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   Zap,
   Sparkles,
+  Building2,
 } from 'lucide-react';
 import { ResponsiveContainer } from '../../components/common/ResponsiveContainer';
 import { DevicePreviewToggle } from '../../components/common/DevicePreviewToggle';
@@ -269,13 +270,23 @@ export const OwnerMyJobsPage: React.FC = () => {
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5">
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-md inline-flex items-center gap-1 ${
                           isQuick
                             ? 'bg-[#E7F6EE] text-[#006B40]'
                             : 'bg-blue-50 text-blue-700'
                         }`}
                       >
-                        {isQuick ? '⚡ Quick Hire' : '🏢 Advanced Hire'}
+                        {isQuick ? (
+                          <>
+                            <Zap className="w-3 h-3 shrink-0" aria-hidden="true" />
+                            <span>Quick Hire</span>
+                          </>
+                        ) : (
+                          <>
+                            <Building2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+                            <span>Advanced Hire</span>
+                          </>
+                        )}
                       </span>
                       <span className="text-[10px] text-[#718078] bg-gray-100 px-2 py-0.5 rounded-md">
                         {job.employmentType}
@@ -384,7 +395,7 @@ export const OwnerMyJobsPage: React.FC = () => {
                   </div>
 
                   {/* Live Metrics Row */}
-                  <div className="pt-2 border-t border-[#E1EAE5] grid grid-cols-4 gap-1 text-center bg-[#F7FAF8] p-2 rounded-xl text-xs">
+                  <div className="pt-2 border-t border-[#E1EAE5] grid grid-cols-2 sm:grid-cols-4 gap-2 text-center bg-[#F7FAF8] p-2.5 rounded-xl text-xs">
                     <div>
                       <div className="text-[10px] text-[#718078]">Views</div>
                       <div className="font-extrabold text-[#17231D]">

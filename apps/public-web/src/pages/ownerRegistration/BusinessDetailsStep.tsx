@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Store, Building, Globe, Phone, Mail, Clock, Users, Calendar, Upload, Trash2 } from 'lucide-react';
+import { Building2, Upload, Trash2 } from 'lucide-react';
 import { ResponsiveContainer } from '../../components/common/ResponsiveContainer';
 import { DevicePreviewToggle } from '../../components/common/DevicePreviewToggle';
 import { OwnerStepHeader } from '../../components/registration/OwnerStepHeader';
@@ -36,7 +36,9 @@ export const BusinessDetailsStep: React.FC = () => {
   const [email, setEmail] = useState(businessDetails.businessEmail || '');
   const [website, setWebsite] = useState(businessDetails.website || '');
   const [social, setSocial] = useState(businessDetails.socialMediaLink || '');
+  const [logo, setLogo] = useState(businessDetails.logo || '');
   const [desc, setDesc] = useState(businessDetails.businessDescription || '');
+  const logoInputRef = useRef<HTMLInputElement>(null);
   const [employees, setEmployees] = useState(businessDetails.employeeCount || '11–25 Employees');
   const [established, setEstablished] = useState(businessDetails.establishedYear || '2021');
 
@@ -54,6 +56,28 @@ export const BusinessDetailsStep: React.FC = () => {
   const [hrEmail, setHrEmail] = useState(businessDetails.specificDetails?.hrContactEmail || '');
 
   const [error, setError] = useState('');
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast('Please select a valid image file (PNG, JPG, WebP, SVG).');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      showToast('Company logo must be smaller than 2 MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setLogo(reader.result);
+        updateBusinessDetails({ logo: reader.result });
+        showToast('Company logo updated!');
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleContinue = (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,6 +105,7 @@ export const BusinessDetailsStep: React.FC = () => {
       businessEmail: email.trim() || undefined,
       website: website.trim() || undefined,
       socialMediaLink: social.trim() || undefined,
+      logo: logo.trim() || undefined,
       businessDescription: desc.trim(),
       employeeCount: employees,
       establishedYear: established,
@@ -109,8 +134,8 @@ export const BusinessDetailsStep: React.FC = () => {
     <>
       <DevicePreviewToggle />
       <ResponsiveContainer>
-        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-x-hidden">
-          <div className="flex-1 flex flex-col">
+        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-4 sm:p-8 bg-white overflow-x-hidden">
+          <div className="w-full max-w-2xl mx-auto flex-1 flex flex-col">
             {/* Step 3 Header */}
             <OwnerStepHeader
               step={3}
@@ -120,6 +145,60 @@ export const BusinessDetailsStep: React.FC = () => {
             />
 
             <form onSubmit={handleContinue} className="flex-1 flex flex-col gap-4">
+              {/* Company Image / Logo Upload */}
+              <div className="p-4 rounded-2xl bg-[#F8FBF9] border border-[#E1EAE5] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="w-16 h-16 rounded-2xl bg-white border border-[#E1EAE5] flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
+                    {logo ? (
+                      <img
+                        src={logo}
+                        alt={businessName || 'Company logo'}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <Building2 className="w-7 h-7 text-[#718078]" aria-hidden="true" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-[#17231D]">Company Logo / Image</div>
+                    <p className="text-[11px] text-[#718078] mt-0.5">
+                      PNG, JPG or WebP (max 2 MB). Shown on your company profile page.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <input
+                    ref={logoInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleLogoUpload}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => logoInputRef.current?.click()}
+                    className="px-3.5 py-2 rounded-xl bg-[#008C52] hover:bg-[#006B40] text-white text-xs font-bold inline-flex items-center gap-1.5 transition"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{logo ? 'Change Image' : 'Upload Logo'}</span>
+                  </button>
+                  {logo && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLogo('');
+                        updateBusinessDetails({ logo: undefined });
+                      }}
+                      aria-label="Remove company logo"
+                      className="p-2 rounded-xl border border-[#E1EAE5] bg-white text-[#DC4C4C] hover:bg-[#FEF2F2] transition"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
               {/* Common Field: Business Name */}
               <TextInput
                 label="Business / Trade Name *"
@@ -141,7 +220,7 @@ export const BusinessDetailsStep: React.FC = () => {
               />
 
               {/* Category & Contact */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
                     Industry Category *
@@ -291,21 +370,29 @@ export const BusinessDetailsStep: React.FC = () => {
                 />
               </div>
 
-              {/* Online Presence (Optional) */}
-              <div className="grid grid-cols-2 gap-3">
+              {/* Business Email & Online Presence */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <TextInput
-                  label="Website (Optional)"
-                  placeholder="https://..."
+                  label="Business Email (Optional)"
+                  type="email"
+                  placeholder="contact@yourcompany.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+                <TextInput
+                  label="Company Website (Optional)"
+                  placeholder="https://yourcompany.com"
                   value={website}
                   onChange={(e) => setWebsite(e.target.value)}
                 />
-                <TextInput
-                  label="Instagram / Social (Optional)"
-                  placeholder="https://instagram.com/..."
-                  value={social}
-                  onChange={(e) => setSocial(e.target.value)}
-                />
               </div>
+
+              <TextInput
+                label="Instagram / Social Link (Optional)"
+                placeholder="https://instagram.com/..."
+                value={social}
+                onChange={(e) => setSocial(e.target.value)}
+              />
 
               {error && <p className="text-xs text-[#DC4C4C] font-semibold">{error}</p>}
 

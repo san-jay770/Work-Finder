@@ -98,6 +98,24 @@ const LOCATION_COORDINATES: Record<string, { lat: number; lng: number }> = {
   Chennai: { lat: 13.0827, lng: 80.2707 },
 };
 
+const FULL_TIME_COMPANY_ID_BY_NAME: Record<string, string> = {
+  'TechNova Solutions': 'comp-1',
+  'Global Analytics Hub': 'comp-2',
+  'Creative Labs Studio': 'comp-3',
+  'CloudScale Technologies': 'comp-4',
+  'Apex Enterprise Growth': 'comp-5',
+  'Vanguard Retail Parks': 'comp-6',
+};
+
+const PART_TIME_BUSINESS_ID_BY_NAME: Record<string, string> = {
+  'Sri Murugan Tea Stall': 'biz-pt-1',
+  'Vasanth Supermarket': 'biz-pt-2',
+  'GreenBite Restaurant & Cafe': 'biz-greenbite',
+  'Vani Garments & Textiles': 'biz-pt-4',
+  'SpeedDrop Logistics': 'biz-pt-5',
+  'A1 Auto Logistics & Hub': 'biz-pt-6',
+};
+
 // Seed initial default jobs into the unified model with coordinates and requirements
 const SEED_JOBS: JobPost[] = [
   ...PART_TIME_JOBS.map((j, idx) => {
@@ -105,10 +123,11 @@ const SEED_JOBS: JobPost[] = [
       lat: 11.4588 + (idx * 0.008 - 0.02),
       lng: 78.1751 + (idx * 0.008 - 0.02),
     };
+    const resolvedBizId = PART_TIME_BUSINESS_ID_BY_NAME[j.business] || `biz-pt-${idx + 1}`;
     return {
       id: j.id,
-      ownerUserId: 'owner-demo',
-      businessId: 'biz-murugan-1',
+      ownerUserId: j.business === 'GreenBite Restaurant & Cafe' ? 'owner-demo' : `owner-pt-${idx + 1}`,
+      businessId: resolvedBizId,
       businessName: j.business,
       businessLogo: j.businessLogo,
       businessVerified: j.verified,
@@ -164,10 +183,11 @@ const SEED_JOBS: JobPost[] = [
       lat: 11.0168 + (idx * 0.01 - 0.015),
       lng: 76.9558 + (idx * 0.01 - 0.015),
     };
+    const resolvedBizId = FULL_TIME_COMPANY_ID_BY_NAME[j.business] || `comp-${idx + 1}`;
     return {
       id: j.id,
-      ownerUserId: 'owner-corporate',
-      businessId: 'biz-technova',
+      ownerUserId: `owner-${resolvedBizId}`,
+      businessId: resolvedBizId,
       businessName: j.business,
       businessLogo: j.businessLogo,
       businessVerified: j.verified,
@@ -322,7 +342,20 @@ export const JobProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          // Normalize legacy seed records that shared a single businessId across distinct companies
+          return parsed.map((job: JobPost) => {
+            const mappedFullTime = FULL_TIME_COMPANY_ID_BY_NAME[job.businessName];
+            if (mappedFullTime && job.businessId === 'biz-technova') {
+              return { ...job, businessId: mappedFullTime, ownerUserId: `owner-${mappedFullTime}` };
+            }
+            const mappedPartTime = PART_TIME_BUSINESS_ID_BY_NAME[job.businessName];
+            if (mappedPartTime && job.businessId === 'biz-murugan-1') {
+              return { ...job, businessId: mappedPartTime };
+            }
+            return job;
+          });
+        }
       }
     } catch {}
     return SEED_JOBS;
@@ -388,13 +421,33 @@ export const JobProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const createOrUpdateJob = (jobData: Partial<JobPost>): JobPost => {
     const jobId = jobData.id || `job-${Date.now()}`;
+    const ownerId = jobData.ownerUserId || user?.id || 'owner-demo';
+
+    let savedOwnerBusiness: any = null;
+    try {
+      const rawProfile = localStorage.getItem(`jobnest_owner_profile_${ownerId}`);
+      if (rawProfile) savedOwnerBusiness = JSON.parse(rawProfile);
+    } catch {}
+
+    const resolvedBusinessId =
+      jobData.businessId || savedOwnerBusiness?.id || 'biz-current';
+    const resolvedBusinessName =
+      jobData.businessName ||
+      savedOwnerBusiness?.businessName ||
+      user?.businessName ||
+      'GreenBite Restaurant & Cafe';
+    const resolvedBusinessLogo =
+      jobData.businessLogo ||
+      savedOwnerBusiness?.logo ||
+      user?.avatar ||
+      'GB';
 
     const newJob: JobPost = {
       id: jobId,
-      ownerUserId: jobData.ownerUserId || user?.id || 'owner-demo',
-      businessId: jobData.businessId || 'biz-current',
-      businessName: jobData.businessName || user?.businessName || 'GreenBite Restaurant & Cafe',
-      businessLogo: jobData.businessLogo || user?.avatar || 'GB',
+      ownerUserId: ownerId,
+      businessId: resolvedBusinessId,
+      businessName: resolvedBusinessName,
+      businessLogo: resolvedBusinessLogo,
       businessVerified: user?.businessVerificationStatus === 'VERIFIED',
       title: jobData.title || 'Untitled Vacancy',
       description: jobData.description || '',

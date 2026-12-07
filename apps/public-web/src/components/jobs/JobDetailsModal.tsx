@@ -9,6 +9,7 @@ import {
   Building,
   ShieldCheck,
   Check,
+  Users,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Modal } from '../common/Modal';
@@ -121,7 +122,7 @@ export const JobDetailsModal: React.FC = () => {
             <Briefcase className="w-3.5 h-3.5 text-[#008C52]" /> {activeModalJob.experience}
           </span>
           <span className="px-3 py-1 rounded-lg bg-[#F7FAF8] border border-[#E1EAE5] text-[#17231D] flex items-center gap-1.5 font-medium">
-            👥 {activeModalJob.vacancies} Vacanc{activeModalJob.vacancies > 1 ? 'ies' : 'y'}
+            <Users className="w-3.5 h-3.5 text-[#008C52]" aria-hidden="true" /> {activeModalJob.vacancies} Vacanc{activeModalJob.vacancies > 1 ? 'ies' : 'y'}
           </span>
         </div>
 

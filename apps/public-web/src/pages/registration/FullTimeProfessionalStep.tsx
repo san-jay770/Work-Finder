@@ -8,6 +8,7 @@ import { PrimaryButton } from '../../components/common/PrimaryButton';
 import { StickyBottomBar } from '../../components/common/StickyBottomBar';
 import { TextInput } from '../../components/common/TextInput';
 import { ChipSelector } from '../../components/registration/ChipSelector';
+import { SearchableDropdown } from '../../components/registration/SearchableDropdown';
 import { ResumeUpload } from '../../components/registration/ResumeUpload';
 import { useRegistration } from '../../context/RegistrationContext';
 import { useApp } from '../../context/AppContext';
@@ -17,15 +18,19 @@ const COMMON_ROLES = [
   'Frontend Developer',
   'Backend Developer',
   'Full Stack Developer',
+  'Mobile App Developer',
   'Data Analyst',
   'AI Engineer',
   'Machine Learning Engineer',
+  'DevOps Engineer',
+  'QA / Test Engineer',
   'Product Manager',
   'Business Analyst',
   'UI/UX Designer',
   'Digital Marketing Executive',
   'HR Executive',
   'Accountant',
+  'Operations Executive',
   'Sales Executive',
 ];
 
@@ -61,8 +66,11 @@ export const FullTimeProfessionalStep: React.FC = () => {
   const { fullTimeProfessionalDetails, updateFullTimeProfessionalDetails } = useRegistration();
   const { showToast } = useApp();
 
-  const [role, setRole] = useState(fullTimeProfessionalDetails.preferredRole || 'Software Developer');
-  const [customRole, setCustomRole] = useState(fullTimeProfessionalDetails.customRole || '');
+  const initialRole =
+    fullTimeProfessionalDetails.customRole ||
+    fullTimeProfessionalDetails.preferredRole ||
+    'Software Developer';
+  const [role, setRole] = useState(initialRole);
   const [status, setStatus] = useState<any>(
     fullTimeProfessionalDetails.employmentStatus || 'Looking for Better Opportunities'
   );
@@ -96,8 +104,8 @@ export const FullTimeProfessionalStep: React.FC = () => {
   const handleContinue = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!role && !customRole) {
-      setError('Please select or specify a preferred job role.');
+    if (!role.trim()) {
+      setError('Please select a preferred job role.');
       return;
     }
 
@@ -106,9 +114,11 @@ export const FullTimeProfessionalStep: React.FC = () => {
       return;
     }
 
+    const isCustomRole = !COMMON_ROLES.includes(role.trim());
+
     updateFullTimeProfessionalDetails({
-      preferredRole: customRole ? customRole.trim() : role,
-      customRole: customRole.trim() || undefined,
+      preferredRole: role.trim(),
+      customRole: isCustomRole ? role.trim() : undefined,
       employmentStatus: status,
       experienceLevel: expLevel,
       previousCompany: hasExperience ? prevCompany.trim() : undefined,
@@ -131,8 +141,8 @@ export const FullTimeProfessionalStep: React.FC = () => {
     <>
       <DevicePreviewToggle />
       <ResponsiveContainer>
-        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white overflow-x-hidden">
-          <div className="flex-1 flex flex-col">
+        <div className="w-full max-w-full min-w-0 flex-1 flex flex-col justify-between p-4 sm:p-8 bg-white overflow-x-hidden">
+          <div className="w-full max-w-2xl mx-auto flex-1 flex flex-col">
             {/* Step 3 Header */}
             <RegistrationStepHeader
               step={3}
@@ -142,39 +152,22 @@ export const FullTimeProfessionalStep: React.FC = () => {
             />
 
             <form onSubmit={handleContinue} className="flex-1 flex flex-col gap-5">
-              {/* A. Preferred Job Role */}
-              <div>
-                <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
-                  Preferred Job Role *
-                </label>
-                <div className="flex flex-wrap gap-1.5 mb-2">
-                  {COMMON_ROLES.slice(0, 8).map((r) => (
-                    <button
-                      type="button"
-                      key={r}
-                      onClick={() => {
-                        setRole(r);
-                        setCustomRole('');
-                      }}
-                      className={`px-2.5 py-1 rounded-md text-xs font-medium transition ${
-                        role === r && !customRole
-                          ? 'bg-[#008C52] text-white font-bold'
-                          : 'bg-[#F7FAF8] text-[#17231D] border border-[#E1EAE5]'
-                      }`}
-                    >
-                      {r}
-                    </button>
-                  ))}
-                </div>
-                <TextInput
-                  placeholder="Or type a custom role (e.g. React Native Engineer)"
-                  value={customRole}
-                  onChange={(e) => setCustomRole(e.target.value)}
-                />
-              </div>
+              {/* A. Preferred Job Role (Searchable Dropdown) */}
+              <SearchableDropdown
+                label="Preferred Job Role"
+                options={COMMON_ROLES}
+                value={role}
+                onChange={(selectedRole) => {
+                  setRole(selectedRole);
+                  if (error) setError('');
+                }}
+                placeholder="Select your preferred job role"
+                searchPlaceholder="Search roles (e.g. React, Analyst, HR)..."
+                required
+              />
 
               {/* B. Employment Status & Experience Level */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
                     Employment Status
@@ -216,7 +209,7 @@ export const FullTimeProfessionalStep: React.FC = () => {
                   <h4 className="text-xs font-bold text-[#008C52] uppercase tracking-wider">
                     Previous Employment
                   </h4>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <TextInput
                       label="Previous Company"
                       value={prevCompany}
@@ -303,7 +296,7 @@ export const FullTimeProfessionalStep: React.FC = () => {
                 <label className="block text-xs font-semibold text-[#17231D] mb-1.5">
                   Preferred Work Modes & Types
                 </label>
-                <div className="grid grid-cols-5 gap-1.5">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                   {['Full-Time', 'Contract', 'Remote', 'Hybrid', 'On-site'].map((mode) => {
                     const isSelected = empTypes.includes(mode);
                     return (

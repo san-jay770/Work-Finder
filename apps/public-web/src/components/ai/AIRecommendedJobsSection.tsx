@@ -15,6 +15,8 @@ import {
   FileText,
   Compass,
   Briefcase,
+  Bot,
+  Target,
 } from 'lucide-react';
 import { useAI } from '../../context/AIContext';
 import { useJobs } from '../../context/JobContext';
@@ -124,32 +126,32 @@ export const AIRecommendedJobsSection: React.FC<AIRecommendedJobsSectionProps> =
       </div>
 
       {/* AI Superchargers Quick Action Bar */}
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-1 xs:grid-cols-3 gap-2">
         <Link
           to="/worker/career-assistant"
-          className="p-2.5 rounded-xl bg-white border border-[#E1EAE5] hover:border-[#008C52]/40 transition-all flex flex-col items-center text-center group shadow-2xs"
+          className="p-2.5 rounded-xl bg-white border border-[#E1EAE5] hover:border-[#008C52]/40 transition-all flex flex-col items-center text-center group shadow-2xs min-w-0"
         >
-          <span className="text-base mb-1">🤖</span>
-          <span className="text-[10px] font-bold text-[#17231D] group-hover:text-[#008C52]">Career Assistant</span>
-          <span className="text-[9px] text-[#718078]">Chat with AI</span>
+          <Bot className="w-4 h-4 text-[#008C52] mb-1.5" aria-hidden="true" />
+          <span className="text-[10px] sm:text-xs font-bold text-[#17231D] group-hover:text-[#008C52] truncate max-w-full">Career Assistant</span>
+          <span className="text-[9px] sm:text-[10px] text-[#718078] truncate max-w-full">Chat with AI</span>
         </Link>
 
         <Link
           to="/worker/resume-analyzer"
-          className="p-2.5 rounded-xl bg-white border border-[#E1EAE5] hover:border-[#008C52]/40 transition-all flex flex-col items-center text-center group shadow-2xs"
+          className="p-2.5 rounded-xl bg-white border border-[#E1EAE5] hover:border-[#008C52]/40 transition-all flex flex-col items-center text-center group shadow-2xs min-w-0"
         >
-          <span className="text-base mb-1">📄</span>
-          <span className="text-[10px] font-bold text-[#17231D] group-hover:text-[#008C52]">Resume Analyzer</span>
-          <span className="text-[9px] text-[#718078]">Extract Skills</span>
+          <FileText className="w-4 h-4 text-[#008C52] mb-1.5" aria-hidden="true" />
+          <span className="text-[10px] sm:text-xs font-bold text-[#17231D] group-hover:text-[#008C52] truncate max-w-full">Resume Analyzer</span>
+          <span className="text-[9px] sm:text-[10px] text-[#718078] truncate max-w-full">Extract Skills</span>
         </Link>
 
         <Link
           to="/worker/skill-gap-analyzer"
-          className="p-2.5 rounded-xl bg-white border border-[#E1EAE5] hover:border-[#008C52]/40 transition-all flex flex-col items-center text-center group shadow-2xs"
+          className="p-2.5 rounded-xl bg-white border border-[#E1EAE5] hover:border-[#008C52]/40 transition-all flex flex-col items-center text-center group shadow-2xs min-w-0"
         >
-          <span className="text-base mb-1">🎯</span>
-          <span className="text-[10px] font-bold text-[#17231D] group-hover:text-[#008C52]">Skill Gaps</span>
-          <span className="text-[9px] text-[#718078]">Career Roadmap</span>
+          <Target className="w-4 h-4 text-[#008C52] mb-1.5" aria-hidden="true" />
+          <span className="text-[10px] sm:text-xs font-bold text-[#17231D] group-hover:text-[#008C52] truncate max-w-full">Skill Gaps</span>
+          <span className="text-[9px] sm:text-[10px] text-[#718078] truncate max-w-full">Career Roadmap</span>
         </Link>
       </div>
 

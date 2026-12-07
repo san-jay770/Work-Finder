@@ -9,6 +9,7 @@ import {
   Home,
   FileCheck,
   ShieldCheck,
+  Lightbulb,
 } from 'lucide-react';
 import { ResponsiveContainer } from '../../components/common/ResponsiveContainer';
 import { useJob } from '../../context/JobContext';
@@ -81,8 +82,11 @@ export const WorkerApplicationSuccessPage: React.FC = () => {
           </div>
 
           {/* Trust Notice */}
-          <div className="p-3 bg-[#F1FAF5] rounded-xl border border-[#13A66A]/20 text-[11px] text-[#006B40] leading-snug">
-            💡 Employers typically review submissions within 24–48 hours. You will receive updates in your <strong>Applied</strong> tab.
+          <div className="p-3 bg-[#F1FAF5] rounded-xl border border-[#13A66A]/20 text-[11px] text-[#006B40] leading-snug flex items-start gap-2">
+            <Lightbulb className="w-4 h-4 text-[#008C52] shrink-0 mt-0.5" aria-hidden="true" />
+            <span>
+              Employers typically review submissions within 24–48 hours. You will receive updates in your <strong>Applied</strong> tab.
+            </span>
           </div>
         </div>
 

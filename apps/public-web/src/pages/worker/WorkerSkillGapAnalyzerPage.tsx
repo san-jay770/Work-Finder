@@ -135,8 +135,8 @@ export const WorkerSkillGapAnalyzerPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="w-14 h-14 rounded-2xl bg-white text-[#008C52] flex items-center justify-center font-bold text-xl border border-[#E1EAE5] shadow-xs">
-                  🎯
+                <div className="w-14 h-14 rounded-2xl bg-white text-[#008C52] flex items-center justify-center border border-[#E1EAE5] shadow-xs shrink-0">
+                  <Target className="w-7 h-7 text-[#008C52]" aria-hidden="true" />
                 </div>
               </div>
 

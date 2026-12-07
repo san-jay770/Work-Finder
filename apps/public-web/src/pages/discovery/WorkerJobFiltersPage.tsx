@@ -155,7 +155,7 @@ export const WorkerJobFiltersPage: React.FC = () => {
     <ResponsiveContainer>
       <div className="flex-1 flex flex-col bg-white">
         {/* Sticky Header */}
-        <div className="sticky top-0 z-30 bg-white border-b border-[#E1EAE5] px-4 py-3 flex items-center justify-between shadow-xs">
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E1EAE5] px-4 sm:px-6 py-3 flex items-center justify-between gap-2 shadow-[0_2px_10px_rgba(20,50,35,0.04)]">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -175,15 +175,15 @@ export const WorkerJobFiltersPage: React.FC = () => {
           <button
             type="button"
             onClick={handleReset}
-            className="text-xs font-bold text-red-600 hover:text-red-700 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-red-50 transition"
+            className="text-xs font-bold text-red-600 hover:text-red-700 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-red-50 transition shrink-0"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset All</span>
           </button>
-        </div>
+        </header>
 
         {/* Filter Scrollable Form */}
-        <div className="flex-1 p-4 space-y-6 text-xs">
+        <div className="flex-1 p-4 sm:p-6 space-y-6 text-xs">
           {/* A. Employment Type */}
           <div>
             <label className="block text-xs font-bold text-[#17231D] mb-2 flex items-center justify-between">
@@ -266,7 +266,7 @@ export const WorkerJobFiltersPage: React.FC = () => {
               <p className="text-[11px] text-[#718078] mb-2">
                 Filter salaries accurately by matching pay period (e.g. Daily wages vs Annual CTC).
               </p>
-              <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {PAYMENT_FREQUENCIES.map((freq) => {
                   const isSelected = draftFilters.salaryFrequency === freq;
                   return (
@@ -343,7 +343,7 @@ export const WorkerJobFiltersPage: React.FC = () => {
                 Near {currentLocation.name.split(',')[0]}
               </span>
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {DISTANCE_OPTIONS.map((opt) => {
                 const isSelected = draftFilters.radiusKm === opt.value;
                 return (
@@ -435,7 +435,7 @@ export const WorkerJobFiltersPage: React.FC = () => {
             <label className="block text-xs font-bold text-[#17231D] mb-2">
               Shift & Schedule
             </label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {SCHEDULE_OPTIONS.map((sched) => {
                 const isSelected = draftFilters.schedules?.includes(sched);
                 return (
@@ -466,7 +466,7 @@ export const WorkerJobFiltersPage: React.FC = () => {
             <label className="block text-xs font-bold text-[#17231D] mb-2">
               Work Mode
             </label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 xs:grid-cols-3 gap-2">
               {WORK_MODE_OPTIONS.map((mode) => {
                 const isSelected = draftFilters.workModes?.includes(mode);
                 return (
@@ -519,7 +519,7 @@ export const WorkerJobFiltersPage: React.FC = () => {
         </div>
 
         {/* Bottom Actions Bar */}
-        <div className="mt-auto bg-white border-t border-[#E1EAE5] p-4 flex items-center justify-between gap-3 w-full">
+        <div className="mt-auto sticky bottom-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E1EAE5] p-4 sm:px-6 flex items-center justify-between gap-3 w-full">
           <button
             type="button"
             onClick={handleReset}

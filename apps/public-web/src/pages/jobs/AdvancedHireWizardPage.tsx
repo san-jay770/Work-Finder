@@ -17,6 +17,7 @@ import {
   Send,
   Plus,
   Trash2,
+  Sparkles,
 } from 'lucide-react';
 import { ResponsiveContainer } from '../../components/common/ResponsiveContainer';
 import { DevicePreviewToggle } from '../../components/common/DevicePreviewToggle';
@@ -373,7 +374,8 @@ export const AdvancedHireWizardPage: React.FC = () => {
                     onClick={() => navigate('/owner/ai/job-description')}
                     className="text-[11px] font-bold text-[#008C52] bg-[#E7F6EE] hover:bg-[#d5eedf] px-2.5 py-1 rounded-lg transition flex items-center gap-1 shadow-2xs"
                   >
-                    <span>✨ Generate with AI</span>
+                    <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Generate with AI</span>
                   </button>
                 </div>
                 <textarea

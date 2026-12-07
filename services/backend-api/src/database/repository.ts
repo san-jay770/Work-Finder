@@ -445,6 +445,34 @@ export class Repository {
   }
 
   // Businesses
+  static async getAllBusinesses(): Promise<BusinessRecord[]> {
+    if (DatabaseService.isDbConnected()) {
+      return await DatabaseService.query<BusinessRecord>(
+        'SELECT * FROM businesses ORDER BY created_at DESC'
+      );
+    }
+    return Array.from(MEMORY_DB.businesses.values());
+  }
+
+  static async getActiveVacanciesForBusiness(businessId: string): Promise<number> {
+    if (DatabaseService.isDbConnected()) {
+      const rows = await DatabaseService.query<{ total: string | number }>(
+        `SELECT COALESCE(SUM(vacancies), 0) AS total
+         FROM jobs
+         WHERE business_id = $1 AND publication_status = 'ACTIVE'`,
+        [businessId]
+      );
+      return Number(rows[0]?.total || 0);
+    }
+    let total = 0;
+    for (const job of MEMORY_DB.jobs.values()) {
+      if (job.businessId === businessId && job.publicationStatus === 'ACTIVE') {
+        total += Number(job.vacancies) || 1;
+      }
+    }
+    return total;
+  }
+
   static async getBusinessByOwnerId(ownerUserId: string): Promise<BusinessRecord | null> {
     if (DatabaseService.isDbConnected()) {
       const rows = await DatabaseService.query<BusinessRecord>(
@@ -478,13 +506,14 @@ export class Repository {
       id,
       ownerUserId: bizData.ownerUserId,
       businessName: bizData.businessName || existing?.businessName || 'My Business',
-      legalBusinessName: bizData.legalBusinessName || existing?.legalBusinessName,
+      legalBusinessName: bizData.legalBusinessName ?? existing?.legalBusinessName,
       businessType: bizData.businessType || existing?.businessType || 'Sole Proprietorship',
       businessCategory: bizData.businessCategory || existing?.businessCategory || 'Retail Store',
-      description: bizData.description || existing?.description,
+      description: bizData.description ?? existing?.description,
+      logoStorageKey: bizData.logoStorageKey ?? existing?.logoStorageKey,
       phone: bizData.phone || existing?.phone || '+919876543212',
-      email: bizData.email || existing?.email,
-      website: bizData.website || existing?.website,
+      email: bizData.email ?? existing?.email,
+      website: bizData.website ?? existing?.website,
       employeeCount: bizData.employeeCount || existing?.employeeCount || '1-10',
       verificationStatus: bizData.verificationStatus || existing?.verificationStatus || 'PENDING',
       locations: bizData.locations || existing?.locations || [],
@@ -495,13 +524,36 @@ export class Repository {
 
     if (DatabaseService.isDbConnected()) {
       await DatabaseService.query(
-        `INSERT INTO businesses (id, owner_user_id, business_name, business_type, business_category, phone, verification_status)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
+        `INSERT INTO businesses (id, owner_user_id, business_name, legal_business_name, business_type, business_category, description, logo_storage_key, phone, email, website, employee_count, verification_status)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
          ON CONFLICT (id) DO UPDATE SET
          business_name = EXCLUDED.business_name,
+         legal_business_name = EXCLUDED.legal_business_name,
+         business_type = EXCLUDED.business_type,
+         business_category = EXCLUDED.business_category,
+         description = EXCLUDED.description,
+         logo_storage_key = EXCLUDED.logo_storage_key,
          phone = EXCLUDED.phone,
+         email = EXCLUDED.email,
+         website = EXCLUDED.website,
+         employee_count = EXCLUDED.employee_count,
+         verification_status = EXCLUDED.verification_status,
          updated_at = NOW()`,
-        [business.id, business.ownerUserId, business.businessName, business.businessType, business.businessCategory, business.phone, business.verificationStatus]
+        [
+          business.id,
+          business.ownerUserId,
+          business.businessName,
+          business.legalBusinessName || null,
+          business.businessType,
+          business.businessCategory,
+          business.description || null,
+          business.logoStorageKey || null,
+          business.phone,
+          business.email || null,
+          business.website || null,
+          business.employeeCount,
+          business.verificationStatus,
+        ]
       );
     }
 

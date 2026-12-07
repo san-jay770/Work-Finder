@@ -423,7 +423,7 @@ export const QuickHireWizardPage: React.FC = () => {
                 <label className="block text-xs font-bold text-[#17231D] mb-1.5">
                   Payment Frequency
                 </label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {(['Daily', 'Weekly', 'Monthly', 'Hourly'] as PaymentFrequency[]).map((freq) => (
                     <button
                       key={freq}
