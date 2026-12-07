@@ -2,8 +2,6 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Search,
-  Sparkles,
-  Navigation,
   Briefcase,
   ChevronRight,
   Filter,
@@ -29,22 +27,17 @@ export const FullTimeHomePage: React.FC = () => {
   const { publishedFullTimeJobs, publishedPartTimeJobs } = useJob();
 
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeTab, setActiveTab] = useState<'recommended' | 'nearby' | 'part-time' | 'full-time'>('recommended');
 
   const allJobs = [...publishedFullTimeJobs, ...publishedPartTimeJobs];
 
   const filteredJobs = allJobs.filter((job) => {
-    const matchesSearch =
+    return (
       searchTerm === '' ||
       job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       job.business.toLowerCase().includes(searchTerm.toLowerCase()) ||
       job.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (job.skills && job.skills.some((s: string) => s.toLowerCase().includes(searchTerm.toLowerCase())));
-
-    if (activeTab === 'part-time') return matchesSearch && job.jobType === 'Part-Time';
-    if (activeTab === 'full-time') return matchesSearch && job.jobType === 'Full-Time';
-    if (activeTab === 'nearby') return matchesSearch && (job.distance?.includes('km') || job.location.includes('Coimbatore'));
-    return matchesSearch;
+      (job.skills && job.skills.some((s: string) => s.toLowerCase().includes(searchTerm.toLowerCase())))
+    );
   });
 
   return (
@@ -100,7 +93,7 @@ export const FullTimeHomePage: React.FC = () => {
                 </p>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('recommended')}
+                  onClick={() => navigate('/worker/search')}
                   className="mt-1 text-xs font-bold px-3.5 py-2 bg-white text-[#006B40] rounded-xl shadow-xs hover:bg-[#F1FAF5] transition"
                 >
                   Explore Top Matches
@@ -111,35 +104,6 @@ export const FullTimeHomePage: React.FC = () => {
               <div className="relative z-10 w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-white/15 backdrop-blur-xs flex items-center justify-center shadow-inner border border-white/20 shrink-0">
                 <Briefcase className="w-7 h-7 sm:w-9 sm:h-9 text-white" aria-hidden="true" />
               </div>
-            </div>
-
-            {/* Quick Action Cards (Recommended & Nearby) */}
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setActiveTab('recommended')}
-                className={`py-3 px-3 rounded-xl text-center border text-xs font-bold transition flex items-center justify-center gap-2 ${
-                  activeTab === 'recommended'
-                    ? 'border-[#008C52] bg-[#E7F6EE] text-[#006B40]'
-                    : 'border-[#E1EAE5] bg-white text-[#718078] hover:border-[#13A66A]/40'
-                }`}
-              >
-                <Sparkles className="w-4 h-4 text-[#008C52] shrink-0" />
-                <span>Recommended</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigate('/worker/nearby')}
-                className={`py-3 px-3 rounded-xl text-center border text-xs font-bold transition flex items-center justify-center gap-2 ${
-                  activeTab === 'nearby'
-                    ? 'border-[#008C52] bg-[#E7F6EE] text-[#006B40]'
-                    : 'border-[#E1EAE5] bg-white text-[#718078] hover:border-[#13A66A]/40'
-                }`}
-              >
-                <Navigation className="w-4 h-4 text-[#008C52] shrink-0" />
-                <span>Nearby</span>
-              </button>
             </div>
 
             {/* AI Recommended Jobs Section */}
